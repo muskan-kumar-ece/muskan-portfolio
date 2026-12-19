@@ -37,19 +37,15 @@ function getActiveProvider(settings) {
   return configured;
 }
 
-function getOpenRouterModels(settings) {
+function getOpenRouterModels(settings, isJson = false) {
+  if (isJson && Array.isArray(settings?.ai?.jsonModels) && settings.ai.jsonModels.length > 0) {
+    return settings.ai.jsonModels;
+  }
   const list = settings?.ai?.models;
   if (Array.isArray(list) && list.length > 0) return list;
-  return [
-    'google/gemma-4-31b-it:free',
-    'google/gemma-4-26b-a4b-it:free',
-    'z-ai/glm-5.3:free',
-    'nvidia/nemotron-3-ultra-550b-a55b:free',
-    'prime-intellect/intellect-4:free',
-    'nvidia/nemotron-3.5-super-vl:free',
-    'nvidia/nemotron-3.5-lightning:free',
-    'openrouter/free'
-  ];
+  return isJson
+    ? ['nvidia/nemotron-3.5-super-vl:free', 'z-ai/glm-5.3:free', 'prime-intellect/intellect-4:free', 'google/gemma-4-31b-it:free', 'openrouter/free']
+    : ['nvidia/nemotron-3.5-super-vl:free', 'nvidia/nemotron-3.5-lightning:free', 'z-ai/glm-5.3:free', 'prime-intellect/intellect-4:free', 'google/gemma-4-31b-it:free', 'openrouter/free', 'nvidia/nemotron-3-ultra-550b-a55b:free'];
 }
 
 function getGeminiModels(settings) {
@@ -67,7 +63,7 @@ function parseRetryMs(errMsg, headers = {}) {
   if (match) {
     return Math.ceil(parseFloat(match[1]) * 1000) + 1000;
   }
-  return 60000;
+  return 120000;
 }
 
 /**
@@ -307,7 +303,7 @@ async function callAI(prompt, maxTokens = 4096, schema = null, schemaName = 'str
       await new Promise(r => setTimeout(r, 1500 - sinceLast));
     }
 
-    const models = getOpenRouterModels(settings);
+    const models = getOpenRouterModels(settings, Boolean(schema));
 
     const tryPass = async (candidateModels) => {
       for (const model of candidateModels) {
@@ -324,12 +320,12 @@ async function callAI(prompt, maxTokens = 4096, schema = null, schemaName = 'str
             modelCooldowns.set(model, Infinity);
             log('warn', `[generate] OpenRouter model ${model} unavailable; disabling for this run.`);
           } else if (err.statusCode === 429 || /rate limit|quota|too many requests/i.test(msg)) {
-            const retryMs = Math.min(parseRetryMs(msg, err.headers), 45000);
+            const retryMs = Math.min(parseRetryMs(msg, err.headers), 120000);
             modelCooldowns.set(model, Date.now() + retryMs);
             log('warn', `[generate] OpenRouter model ${model} rate limited; cooling down ${Math.ceil(retryMs / 1000)}s and falling back.`);
           } else {
-            // Brief 12s cooldown on transient upstream empty/5xx error before rotating
-            modelCooldowns.set(model, Date.now() + 12000);
+            // Brief 15s cooldown on transient upstream empty/5xx error before rotating
+            modelCooldowns.set(model, Date.now() + 15000);
             log('warn', `[generate] OpenRouter model ${model} failed: ${msg}. Falling back to next model...`);
           }
           lastError = err;
@@ -451,9 +447,9 @@ const { conductResearch } = require('./research');
 const { findRelatedContent } = require('./topics');
 
 /**
- * Stage 1: Generate a research brief for the topic.
+ * Stage 1: Combined Research Brief & Editorial Outline (single fast call to reduce RPM load).
  */
-async function generateResearchBrief(topic, researchData) {
+async function generateResearchAndOutline(topic, researchData) {
   let externalSource = '\n\nNote: Rely strictly on well-established evergreen engineering principles. Do not invent benchmarks, dates, or announcements.';
   if (researchData && researchData.sources.length > 0) {
     externalSource = '\n\nVerified External Sources:\n' + researchData.sources.map((s, i) =>
@@ -461,61 +457,32 @@ async function generateResearchBrief(topic, researchData) {
     ).join('\n\n');
   }
 
-  const prompt = `You are a technical research assistant helping an ECE engineering student write a publication-grade engineering blog article.
+  const prompt = `You are an embedded/AI engineering editor preparing a publication-grade technical brief and article outline for an ECE engineering student's portfolio blog.
 
 Topic: "${topic.title}"
 Category: ${topic.category}
 Topic Classification: ${researchData ? researchData.classification : 'EVERGREEN'}
 ${externalSource}
 
-Write a structured, technically grounded research brief (350-550 words) covering:
-1. Core engineering problem and why it matters practically
-2. Underlying hardware/software mechanisms and silicon/system architecture
-3. Hardware accelerators, instruction sets, or protocol standards relevant to this domain
-4. Real-world engineering trade-offs, bottlenecks, and failure modes
-5. Nuances or misconceptions students commonly get wrong
+Produce TWO clear parts:
 
-RULES:
-- Ground factual claims in the supplied sources where applicable.
-- Never fabricate benchmarks, specs, percentages, or announcements.`;
+PART 1 — TECHNICAL RESEARCH BRIEF (250-350 words):
+- Core engineering bottleneck and why this matters in real systems
+- Underlying hardware/software mechanics, memory/power limits, and relevant hardware accelerators or standards
+- Common misconceptions or engineering pitfalls to refute
 
-  log('info', `[generate] Stage 1: Research brief for "${topic.title}"`);
-  return await callAI(prompt, 1400);
-}
+PART 2 — PUBLICATION OUTLINE:
+- 6 to 8 sharp, specific H2 section titles (NEVER use generic labels like "Introduction Angle", "What the Technology Is", or "Conclusion Approach")
+- Key technical mechanisms to explain under each H2 (including hardware constraints/accelerators, a structured HTML comparison table, a concrete implementation code block, failure modes/limitations, and a concise 2-3 question Engineering FAQ).`;
 
-/**
- * Stage 2: Generate a crisp article outline.
- */
-async function generateOutline(topic, research) {
-  const prompt = `Design an editorial-grade article outline for an engineering portfolio blog.
-
-Topic: "${topic.title}"
-Category: ${topic.category}
-Research brief:
-${research}
-
-Requirements:
-- 6 to 8 specific, compelling H2 headings describing real engineering concepts (NEVER use meta-headings like "Introduction Angle", "What the Technology Is", "Practical Example", or "Conclusion Approach").
-- Opening hook framing a concrete system constraint (why existing approaches fail before introducing the mechanism).
-- Include dedicated sections for:
-  * Core architecture and step-by-step operating mechanism
-  * Hardware-level constraints & specialized accelerators/instructions where relevant
-  * A structured HTML comparison table contrasting design choices or trade-offs
-  * A realistic, production-minded implementation walkthrough with commented code or configuration
-  * Concrete limitations, failure modes, and when NOT to use this approach
-  * A concise "Engineering FAQ" section (2-3 sharp practical questions)
-  * A grounded closing synthesis
-
-Audience: ECE / CS engineering students and embedded/AI builders. Target 1600-2100 words.`;
-
-  log('info', '[generate] Stage 2: Outline');
-  return await callAI(prompt, 1400);
+  log('info', `[generate] Stage 1: Research brief & outline for "${topic.title}"`);
+  return await callAI(prompt, 4096);
 }
 
 /**
  * Stage 3: Generate the full article draft in clean semantic HTML.
  */
-async function generateDraft(topic, research, outline, researchData, linkContext) {
+async function generateDraft(topic, researchAndOutline, researchData, linkContext) {
   const sourcesText = (researchData?.sources || [])
     .map(s => `- ${s.title} (${s.publisher}): ${s.url}`)
     .join('\n');
@@ -536,11 +503,8 @@ ${sourcesText || 'None (use strictly verified textbook engineering fundamentals)
 Available Internal Links (weave in 1-2 naturally ONLY if contextually relevant; never force or modify URLs):
 ${internalLinksHint || 'None'}
 
-Research Brief:
-${research}
-
-Outline:
-${outline}
+Research Brief & Article Outline:
+${researchAndOutline}
 
 OUTPUT FORMAT & QUALITY RULES:
 1. Return clean semantic HTML ONLY using tags: <h2>, <h3>, <p>, <ul>, <ol>, <li>, <table>, <thead>, <tbody>, <tr>, <th>, <td>, <code>, <pre><code>, <strong>, <em>, <blockquote>, <a href="...">
@@ -771,9 +735,8 @@ async function generateArticle(topic) {
       const sources = researchData.sources || [];
       const linkContext = findRelatedContent({ title: topic.title, slug, category: topic.category, tags: [topic.category] }, existingBlogs, 3);
 
-      const research = await generateResearchBrief(topic, researchData);
-      const outline = await generateOutline(topic, research);
-      let draft = await generateDraft(topic, research, outline, researchData, linkContext);
+      const researchBriefAndOutline = await generateResearchAndOutline(topic, researchData);
+      let draft = await generateDraft(topic, researchBriefAndOutline, researchData, linkContext);
       let review = await technicalReview(topic, draft, sources);
 
       const needsPolish = (
@@ -851,7 +814,7 @@ async function generateArticle(topic) {
         },
         content: draft,
         review,
-        research: research.slice(0, 500)
+        research: researchBriefAndOutline.slice(0, 500)
       };
     } catch (err) {
       log('error', `[generate] Attempt ${attempt} failed: ${err.message}`);

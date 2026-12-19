@@ -10,20 +10,28 @@
   "ai": {
     "provider": "openrouter",
     "models": [
-      "google/gemma-4-31b-it:free",
-      "google/gemma-4-26b-a4b-it:free",
-      "z-ai/glm-5.3:free",
-      "nvidia/nemotron-3-ultra-550b-a55b:free",
-      "prime-intellect/intellect-4:free",
       "nvidia/nemotron-3.5-super-vl:free",
       "nvidia/nemotron-3.5-lightning:free",
+      "z-ai/glm-5.3:free",
+      "prime-intellect/intellect-4:free",
+      "google/gemma-4-31b-it:free",
+      "google/gemma-4-26b-a4b-it:free",
+      "openrouter/free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free"
+    ],
+    "jsonModels": [
+      "nvidia/nemotron-3.5-super-vl:free",
+      "z-ai/glm-5.3:free",
+      "prime-intellect/intellect-4:free",
+      "google/gemma-4-31b-it:free",
+      "google/gemma-4-26b-a4b-it:free",
       "openrouter/free"
     ],
     "fallbackGeminiModels": [
       "gemini-3.6-flash",
       "gemini-3.5-flash-lite"
     ],
-    "requestTimeoutMs": 75000
+    "requestTimeoutMs": 120000
   },
   "generation": {
     "blogsPerRun": 1,
