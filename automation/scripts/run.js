@@ -12,7 +12,7 @@
  */
 
 const { loadSettings, log, loadJSON } = require('../utils/helpers');
-const { selectTopics } = require('./topics');
+const { selectTopicsOrExpand } = require('./topics');
 const { generateArticle } = require('./generate');
 const { validateArticle, printReport } = require('./validate');
 const { publishArticle, saveArticleData, appendHistoryLog } = require('./publish');
@@ -55,7 +55,7 @@ async function runPipeline() {
   log('info', '\n[STAGE 1] Topic Selection');
   const selectedTopics = cli.topic
     ? [{ title: cli.topic, category: cli.category || 'Engineering', score: 60 }]
-    : selectTopics(blogsPerRun);
+    : await selectTopicsOrExpand(blogsPerRun);
 
   if (selectedTopics.length === 0) {
     log('warn', 'No suitable topics found. Exiting.');
@@ -130,7 +130,7 @@ async function runPipeline() {
       }
     } catch (err) {
       log('error', `Failed to process topic "${topic.title}": ${err.message}`);
-      if (/GEMINI_API_KEY|API error|429|All configured Gemini models failed/i.test(err.message)) {
+      if (/OPENROUTER_API_KEY|GEMINI_API_KEY|authentication error|API error|429|All configured AI models failed/i.test(err.message)) {
         log('error', 'Critical API failure. Halting pipeline safely.');
         process.exit(1);
       }
@@ -142,9 +142,9 @@ async function runPipeline() {
   log('info', '==================================================');
 }
 
-if (!process.env.GEMINI_API_KEY) {
-  log('warn', 'GEMINI_API_KEY environment variable is missing.');
-  log('warn', 'Generation will fail without it.');
+if (!process.env.OPENROUTER_API_KEY && !process.env.GEMINI_API_KEY) {
+  log('warn', 'OPENROUTER_API_KEY environment variable is missing (and no GEMINI_API_KEY fallback set).');
+  log('warn', 'Generation will fail without an API key.');
 }
 
 runPipeline().catch(err => {

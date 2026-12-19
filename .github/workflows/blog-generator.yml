@@ -2,7 +2,7 @@ name: Automated AI Blog Publisher
 
 on:
   schedule:
-    # Run every day at 10:00 UTC (Modify as needed)
+    # Run once every day at 10:00 UTC (3:30 PM IST)
     - cron: '0 10 * * *'
 
   # Allow manual triggering from the GitHub Actions tab
@@ -47,8 +47,9 @@ jobs:
 
       - name: Run Automation Pipeline
         env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          RUN_MODE: ${{ github.event.inputs.mode || 'review' }}
+          RUN_MODE: ${{ github.event.inputs.mode || 'publish' }}
         run: node automation/scripts/run.js
 
       - name: Verify Site Links & Sitemap
@@ -56,7 +57,7 @@ jobs:
 
       - name: Security Check on Diff (No Leaked Secrets)
         run: |
-          if git diff -- . ':(exclude)automation/data/rejected/*' | grep -E '(AIza[0-9A-Za-z_-]{35}|AQ\.[0-9A-Za-z_-]{20,}|sk-[a-zA-Z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9_]{30,})'; then
+          if git diff -- . ':(exclude)automation/data/rejected/*' | grep -E '(sk-or-v1-[0-9a-fA-F]{20,}|AIza[0-9A-Za-z_-]{35}|AQ\.[0-9A-Za-z_-]{20,}|sk-[a-zA-Z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9_]{30,})'; then
             echo "ERROR: Potential API key detected in changes!"
             exit 1
           fi

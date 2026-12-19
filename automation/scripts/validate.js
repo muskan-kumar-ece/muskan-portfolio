@@ -28,6 +28,7 @@ const {
 } = require('../utils/helpers');
 
 const SECRET_PATTERNS = [
+  { name: 'OpenRouter API key', regex: /sk-or-v1-[0-9a-fA-F]{20,}/ },
   { name: 'Google API key', regex: /AIza[0-9A-Za-z_-]{35}/ },
   { name: 'Gemini token', regex: /AQ\.[0-9A-Za-z_-]{20,}/ },
   { name: 'OpenAI/sk key', regex: /sk-[a-zA-Z0-9_-]{20,}/ },

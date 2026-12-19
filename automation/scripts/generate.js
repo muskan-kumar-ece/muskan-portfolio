@@ -2,7 +2,8 @@
  * Article Generation Script
  *
  * Takes a selected topic and generates a complete, source-grounded technical article
- * using the Google Gemini API with automatic model fallback and quota cooldowns.
+ * using OpenRouter free-tier models (with multi-model fallback, quota cooldowns,
+ * response-healing, and optional Google Gemini fallback).
  *
  * Generation pipeline:
  *   Topic -> External Research -> Research Brief -> Outline -> Draft
@@ -25,16 +26,40 @@ const {
   log
 } = require('../utils/helpers');
 
-// Track temporarily cooled-down or retired models in memory per process run
+// Track temporarily cooled-down or unavailable models in memory per process run
 const modelCooldowns = new Map();
 
-function getConfiguredModels(settings) {
-  const list = settings?.ai?.models;
-  if (Array.isArray(list) && list.length > 0) return list;
-  return [settings?.ai?.model || 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+function getActiveProvider(settings) {
+  const configured = (process.env.AI_PROVIDER || settings?.ai?.provider || 'openrouter').toLowerCase();
+  if (configured === 'openrouter' && !process.env.OPENROUTER_API_KEY && process.env.GEMINI_API_KEY) {
+    return 'gemini';
+  }
+  return configured;
 }
 
-function parseRetryMs(errMsg) {
+function getOpenRouterModels(settings) {
+  const list = settings?.ai?.models;
+  if (Array.isArray(list) && list.length > 0) return list;
+  return [
+    'z-ai/glm-5.3:free',
+    'nvidia/nemotron-3.5-super-vl:free',
+    'prime-intellect/intellect-4:free',
+    'google/gemma-4-31b-it:free',
+    'openrouter/free'
+  ];
+}
+
+function getGeminiModels(settings) {
+  const list = settings?.ai?.fallbackGeminiModels;
+  if (Array.isArray(list) && list.length > 0) return list;
+  return ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+}
+
+function parseRetryMs(errMsg, headers = {}) {
+  const retryAfterHeader = headers['retry-after'];
+  if (retryAfterHeader && !Number.isNaN(Number(retryAfterHeader))) {
+    return Math.ceil(Number(retryAfterHeader) * 1000) + 1000;
+  }
   const match = String(errMsg || '').match(/retry in\s+([\d.]+)s/i);
   if (match) {
     return Math.ceil(parseFloat(match[1]) * 1000) + 1000;
@@ -42,15 +67,75 @@ function parseRetryMs(errMsg) {
   return 60000;
 }
 
-function requestGeminiHttp(model, body, apiKey, timeoutMs) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+/**
+ * Recursively convert Gemini-style uppercase schema types into strict JSON Schema for OpenRouter.
+ */
+function normalizeJsonSchema(node) {
+  if (!node || typeof node !== 'object') return node;
+  const copy = { ...node };
+  if (typeof copy.type === 'string') {
+    copy.type = copy.type.toLowerCase();
+  }
+  if (copy.type === 'object' && copy.properties) {
+    const nextProps = {};
+    for (const [k, v] of Object.entries(copy.properties)) {
+      nextProps[k] = normalizeJsonSchema(v);
+    }
+    copy.properties = nextProps;
+    if (!Array.isArray(copy.required)) {
+      copy.required = Object.keys(nextProps);
+    }
+    copy.additionalProperties = false;
+  }
+  if (copy.type === 'array' && copy.items) {
+    copy.items = normalizeJsonSchema(copy.items);
+  }
+  return copy;
+}
+
+/**
+ * Extract valid JSON from free-model responses that may wrap JSON in markdown fences or preamble.
+ */
+function extractJsonFromText(raw) {
+  const text = String(raw || '')
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .trim();
+
+  try {
+    JSON.parse(text);
+    return text;
+  } catch (_) {}
+
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenced && fenced[1]) {
+    const inner = fenced[1].trim();
+    try {
+      JSON.parse(inner);
+      return inner;
+    } catch (_) {}
+  }
+
+  const firstBrace = text.indexOf('{');
+  const lastBrace = text.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    const slice = text.slice(firstBrace, lastBrace + 1);
+    JSON.parse(slice);
+    return slice;
+  }
+
+  throw new Error('Could not extract valid JSON object from model response');
+}
+
+function postJsonRequest(url, headers, bodyObj, timeoutMs) {
+  const body = JSON.stringify(bodyObj);
 
   return new Promise((resolve, reject) => {
     const req = https.request(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(body)
+        'Content-Length': Buffer.byteLength(body),
+        ...headers
       }
     }, (res) => {
       let data = '';
@@ -58,27 +143,23 @@ function requestGeminiHttp(model, body, apiKey, timeoutMs) {
       res.on('end', () => {
         try {
           const json = JSON.parse(data);
-          if (json.error) {
-            const err = new Error(`Gemini API error (${res.statusCode}): ${json.error.message}`);
+          if (json.error || res.statusCode >= 400) {
+            const msg = json?.error?.message || `HTTP ${res.statusCode}`;
+            const err = new Error(`API error (${res.statusCode}): ${msg}`);
             err.statusCode = res.statusCode;
-            err.apiMessage = json.error.message;
+            err.headers = res.headers;
             reject(err);
             return;
           }
-          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) {
-            reject(new Error('Empty response from Gemini API'));
-            return;
-          }
-          resolve(text.trim());
+          resolve(json);
         } catch (e) {
-          reject(new Error(`Failed to parse Gemini response: ${e.message}`));
+          reject(new Error(`Failed to parse API response (${res.statusCode}): ${e.message}`));
         }
       });
     });
 
     req.setTimeout(timeoutMs, () => {
-      req.destroy(new Error(`Gemini request timed out after ${timeoutMs}ms`));
+      req.destroy(new Error(`Request timed out after ${timeoutMs}ms`));
     });
     req.on('error', reject);
     req.write(body);
@@ -86,73 +167,177 @@ function requestGeminiHttp(model, body, apiKey, timeoutMs) {
   });
 }
 
-/**
- * Call Gemini API with model fallback, quota cooldowns, and structured JSON schema support.
- */
-async function callGemini(prompt, maxTokens = 4096, schema = null) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY environment variable not set');
+async function requestOpenRouterModel(model, prompt, maxTokens, schema, schemaName, apiKey, timeoutMs) {
+  const url = 'https://openrouter.ai/api/v1/chat/completions';
+  const headers = {
+    Authorization: `Bearer ${apiKey}`,
+    'HTTP-Referer': 'https://muskankumar.in',
+    'X-Title': 'Muskan Kumar Portfolio Blog Engine'
+  };
+
+  const basePayload = {
+    model,
+    messages: [{ role: 'user', content: prompt }],
+    max_tokens: maxTokens
+  };
+
+  if (schema) {
+    const normalized = normalizeJsonSchema(schema);
+    basePayload.response_format = {
+      type: 'json_schema',
+      json_schema: {
+        name: schemaName || 'structured_response',
+        strict: true,
+        schema: normalized
+      }
+    };
+    basePayload.plugins = [{ id: 'response-healing' }];
+    basePayload.reasoning = { effort: 'low', exclude: true };
+  } else {
+    basePayload.reasoning = { exclude: true };
   }
 
-  const settings = loadSettings();
-  const modelsToTry = getConfiguredModels(settings);
-  const timeoutMs = settings?.ai?.requestTimeoutMs || 45000;
+  let json;
+  try {
+    json = await postJsonRequest(url, headers, basePayload, timeoutMs);
+  } catch (err) {
+    // Graceful parameter fallback if a free endpoint rejects strict json_schema or reasoning field
+    if (err.statusCode === 400 && (schema || basePayload.reasoning)) {
+      const relaxedPayload = {
+        model,
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: maxTokens
+      };
+      if (schema) {
+        relaxedPayload.response_format = { type: 'json_object' };
+      }
+      json = await postJsonRequest(url, headers, relaxedPayload, timeoutMs);
+    } else {
+      throw err;
+    }
+  }
 
+  let text = json?.choices?.[0]?.message?.content;
+  if (!text || !String(text).trim()) {
+    throw new Error('Empty response content from OpenRouter');
+  }
+  text = String(text).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  if (schema) {
+    return extractJsonFromText(text);
+  }
+  return text;
+}
+
+async function requestGeminiModel(model, prompt, maxTokens, schema, apiKey, timeoutMs) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
   const generationConfig = { maxOutputTokens: maxTokens };
   if (schema) {
     generationConfig.responseMimeType = 'application/json';
     generationConfig.responseSchema = schema;
   }
 
-  const body = JSON.stringify({
+  const json = await postJsonRequest(url, {}, {
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig
-  });
+  }, timeoutMs);
 
+  const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) {
+    throw new Error('Empty response from Gemini API');
+  }
+  return text.trim();
+}
+
+function filterActiveModels(models) {
   const now = Date.now();
-  let activeModels = modelsToTry.filter(m => (modelCooldowns.get(m) || 0) <= now);
+  return models.filter(m => (modelCooldowns.get(m) || 0) <= now);
+}
 
-  // If every model is in temporary cooldown, wait briefly for the shortest finite cooldown
-  if (activeModels.length === 0) {
-    const finiteCooldowns = modelsToTry
-      .map(m => ({ model: m, until: modelCooldowns.get(m) || 0 }))
-      .filter(x => Number.isFinite(x.until) && x.until > now)
-      .sort((a, b) => a.until - b.until);
+/**
+ * Call configured AI provider (OpenRouter free models by default, with fallback & cooldowns).
+ */
+async function callAI(prompt, maxTokens = 4096, schema = null, schemaName = 'structured_output') {
+  const settings = loadSettings();
+  const provider = getActiveProvider(settings);
+  const timeoutMs = settings?.ai?.requestTimeoutMs || 60000;
+  const openRouterKey = process.env.OPENROUTER_API_KEY;
+  const geminiKey = process.env.GEMINI_API_KEY;
 
-    if (finiteCooldowns.length > 0 && finiteCooldowns[0].until - now <= 15000) {
-      const waitMs = finiteCooldowns[0].until - now + 250;
-      log('info', `[generate] Waiting ${Math.ceil(waitMs / 1000)}s for model cooldown (${finiteCooldowns[0].model})`);
-      await new Promise(r => setTimeout(r, waitMs));
-      activeModels = [finiteCooldowns[0].model];
-    } else {
-      activeModels = modelsToTry.filter(m => Number.isFinite(modelCooldowns.get(m) || 0));
-    }
+  if (provider === 'openrouter' && !openRouterKey && !geminiKey) {
+    throw new Error('OPENROUTER_API_KEY environment variable not set');
+  }
+  if (provider === 'gemini' && !geminiKey) {
+    throw new Error('GEMINI_API_KEY environment variable not set');
   }
 
   let lastError = null;
 
-  for (const model of activeModels) {
-    log('info', `[generate] Trying Gemini model: ${model}`);
-    try {
-      return await requestGeminiHttp(model, body, apiKey, timeoutMs);
-    } catch (err) {
-      const msg = err.message || '';
-      if (/no longer available|not found|deprecated/i.test(msg)) {
-        modelCooldowns.set(model, Infinity);
-        log('warn', `[generate] Model ${model} unavailable; disabling for this run.`);
-      } else if (err.statusCode === 429 || /quota exceeded|rate limit/i.test(msg)) {
-        const retryMs = parseRetryMs(msg);
-        modelCooldowns.set(model, Date.now() + retryMs);
-        log('warn', `[generate] Model ${model} quota/rate limited; cooling down for ${Math.ceil(retryMs / 1000)}s and falling back.`);
+  if (provider === 'openrouter' && openRouterKey) {
+    const models = getOpenRouterModels(settings);
+    let active = filterActiveModels(models);
+
+    if (active.length === 0) {
+      const soonest = models
+        .map(m => ({ model: m, until: modelCooldowns.get(m) || 0 }))
+        .filter(x => Number.isFinite(x.until) && x.until > Date.now())
+        .sort((a, b) => a.until - b.until);
+
+      if (soonest.length > 0 && soonest[0].until - Date.now() <= 15000) {
+        const waitMs = soonest[0].until - Date.now() + 250;
+        log('info', `[generate] Waiting ${Math.ceil(waitMs / 1000)}s for OpenRouter cooldown (${soonest[0].model})`);
+        await new Promise(r => setTimeout(r, waitMs));
+        active = [soonest[0].model];
       } else {
-        log('warn', `[generate] Model ${model} failed: ${msg}. Falling back to next model...`);
+        active = models.filter(m => Number.isFinite(modelCooldowns.get(m) || 0));
       }
-      lastError = err;
+    }
+
+    for (const model of active) {
+      log('info', `[generate] Trying OpenRouter model: ${model}`);
+      try {
+        return await requestOpenRouterModel(model, prompt, maxTokens, schema, schemaName, openRouterKey, timeoutMs);
+      } catch (err) {
+        const msg = err.message || '';
+        if (err.statusCode === 401 || err.statusCode === 402 || /invalid api key|unauthorized/i.test(msg)) {
+          throw new Error(`OpenRouter authentication error: ${msg}`);
+        }
+        if (err.statusCode === 404 || /no endpoints found|not found|unavailable/i.test(msg)) {
+          modelCooldowns.set(model, Infinity);
+          log('warn', `[generate] OpenRouter model ${model} unavailable; disabling for this run.`);
+        } else if (err.statusCode === 429 || /rate limit|quota|too many requests/i.test(msg)) {
+          const retryMs = parseRetryMs(msg, err.headers);
+          modelCooldowns.set(model, Date.now() + retryMs);
+          log('warn', `[generate] OpenRouter model ${model} rate limited; cooling down ${Math.ceil(retryMs / 1000)}s and falling back.`);
+        } else {
+          log('warn', `[generate] OpenRouter model ${model} failed: ${msg}. Falling back to next model...`);
+        }
+        lastError = err;
+      }
     }
   }
 
-  throw new Error(`All configured Gemini models failed. Last error: ${lastError?.message || 'Unknown error'}`);
+  // Fallback to Gemini if configured as active provider OR as secondary backup when GEMINI_API_KEY is present
+  if (geminiKey) {
+    const gModels = getGeminiModels(settings);
+    const activeGemini = filterActiveModels(gModels);
+    for (const model of (activeGemini.length ? activeGemini : gModels)) {
+      log('info', `[generate] Trying Gemini model: ${model}`);
+      try {
+        return await requestGeminiModel(model, prompt, maxTokens, schema, geminiKey, timeoutMs);
+      } catch (err) {
+        const msg = err.message || '';
+        if (/no longer available|not found|deprecated/i.test(msg)) {
+          modelCooldowns.set(model, Infinity);
+        } else if (err.statusCode === 429 || /quota exceeded|rate limit/i.test(msg)) {
+          modelCooldowns.set(model, Date.now() + parseRetryMs(msg, err.headers));
+        }
+        log('warn', `[generate] Gemini model ${model} failed: ${msg}`);
+        lastError = err;
+      }
+    }
+  }
+
+  throw new Error(`All configured AI models failed. Last error: ${lastError?.message || 'Unknown error'}`);
 }
 
 /**
@@ -249,7 +434,7 @@ RULES:
 - Never fabricate benchmarks, specs, percentages, or announcements.`;
 
   log('info', `[generate] Stage 1: Research brief for "${topic.title}"`);
-  return await callGemini(prompt, 1200);
+  return await callAI(prompt, 1400);
 }
 
 /**
@@ -277,8 +462,8 @@ Requirements:
 
 Audience: ECE / CS engineering students and embedded/AI builders. Target 1600-2100 words.`;
 
-  log('info', `[generate] Stage 2: Outline`);
-  return await callGemini(prompt, 1200);
+  log('info', '[generate] Stage 2: Outline');
+  return await callAI(prompt, 1400);
 }
 
 /**
@@ -322,8 +507,8 @@ OUTPUT FORMAT & QUALITY RULES:
 8. Include one realistic, well-commented code or system implementation snippet inside <pre><code>...</code></pre> (escape < and > inside <code> as &lt; and &gt;).
 9. Zero fabricated statistics, zero invented benchmarks, zero generic AI hype ("revolutionize", "game-changer", "In today's fast-paced world", "In summary, we learned"). Avoid em-dashes where hyphens or punctuation read cleaner.`;
 
-  log('info', `[generate] Stage 3: Draft`);
-  const rawDraft = await callGemini(prompt, 6144);
+  log('info', '[generate] Stage 3: Draft');
+  const rawDraft = await callAI(prompt, 6144);
   return sanitizeArticleHtml(rawDraft);
 }
 
@@ -335,7 +520,7 @@ async function technicalReview(topic, draft, sources = []) {
     ? sources.map(s => `- ${s.title} (${s.publisher}): ${s.content.slice(0, 220)}`).join('\n')
     : 'No external sources attached (must verify claims stay within general textbook engineering principles with zero fabricated numbers/news).';
 
-  const prompt = `You are a Principal Engineering Editor reviewing a technical blog post for publication readiness. Evaluate strictly, honestly, and accurately.
+  const prompt = `You are a Principal Engineering Editor reviewing a technical blog post for publication readiness. Evaluate strictly, honestly, and accurately. Return JSON only matching the requested schema.
 
 Article Title: "${topic.title}"
 Category: ${topic.category}
@@ -366,13 +551,13 @@ List specific, actionable items in issues, missingTopics, and unsupportedClaims 
   const schema = {
     type: 'OBJECT',
     properties: {
-      score: { type: 'INTEGER' },
-      recommendation: { type: 'STRING' },
-      technicalAccuracy: { type: 'INTEGER' },
-      depth: { type: 'INTEGER' },
-      clarity: { type: 'INTEGER' },
-      originality: { type: 'INTEGER' },
-      seoQuality: { type: 'INTEGER' },
+      score: { type: 'INTEGER', description: 'Sum of the 5 criteria scores (0-100)' },
+      recommendation: { type: 'STRING', description: 'Must be one of: pass, revise, reject' },
+      technicalAccuracy: { type: 'INTEGER', description: 'Score 0-20' },
+      depth: { type: 'INTEGER', description: 'Score 0-20' },
+      clarity: { type: 'INTEGER', description: 'Score 0-20' },
+      originality: { type: 'INTEGER', description: 'Score 0-20' },
+      seoQuality: { type: 'INTEGER', description: 'Score 0-20' },
       issues: { type: 'ARRAY', items: { type: 'STRING' } },
       missingTopics: { type: 'ARRAY', items: { type: 'STRING' } },
       unsupportedClaims: { type: 'ARRAY', items: { type: 'STRING' } }
@@ -380,8 +565,8 @@ List specific, actionable items in issues, missingTopics, and unsupportedClaims 
     required: ['score', 'recommendation', 'technicalAccuracy', 'depth', 'clarity', 'originality', 'seoQuality', 'issues', 'missingTopics', 'unsupportedClaims']
   };
 
-  log('info', `[generate] Stage 4: Technical review`);
-  const raw = await callGemini(prompt, 1024, schema);
+  log('info', '[generate] Stage 4: Technical review');
+  const raw = await callAI(prompt, 1400, schema, 'technical_review');
 
   try {
     const parsed = JSON.parse(raw);
@@ -424,7 +609,7 @@ async function reviseDraft(topic, draft, review, researchData) {
     .map(s => `- ${s.title} (${s.publisher}): ${s.url}`)
     .join('\n');
 
-  const prompt = `You are a Principal Technical Writer polishing an engineering blog post to publication-perfection (targeting 20/20 across accuracy, depth, clarity, originality, and SEO structure).
+  const prompt = `You are a Principal Technical Writer polishing an engineering blog post to publication perfection.
 
 Article Topic: "${topic.title}"
 Current Draft:
@@ -453,8 +638,8 @@ Instructions:
 3. Ensure zero raw LaTeX ($...$), zero markdown syntax (**), zero placeholder headings ("Introduction Angle"), and include a clean HTML comparison <table> + well-commented code block + concise FAQ section if not already strong.
 4. Maintain 1500-2200 words of crisp, high-signal systems engineering prose.`;
 
-  log('info', `[generate] Stage 4b: Targeted editorial polish/revision pass`);
-  const revisedRaw = await callGemini(prompt, 6144);
+  log('info', '[generate] Stage 4b: Targeted editorial polish/revision pass');
+  const revisedRaw = await callAI(prompt, 6144);
   return sanitizeArticleHtml(revisedRaw);
 }
 
@@ -467,7 +652,7 @@ async function generateSEOMetadata(topic, draft, slug, canonicalUrl) {
     .slice(0, 8)
     .join(' | ');
 
-  const prompt = `Generate precise technical SEO metadata for this engineering blog article.
+  const prompt = `Generate precise technical SEO metadata for this engineering blog article as JSON matching the schema.
 
 Title: "${topic.title}"
 Category: ${topic.category}
@@ -479,16 +664,16 @@ Rules:
 - "title": clean SEO title (50-65 chars, no clickbait, no pipes/site suffix)
 - "description": compelling summary strictly between 125 and 155 characters
 - "canonical": MUST be exact string "${canonicalUrl}"
-- "keywords": 5 to 7 accurate lowercase/titlecase technical tags
+- "keywords": 5 to 7 accurate technical tags
 - "ogTitle": clean social sharing title
 - "ogDescription": crisp social preview (120-155 chars)`;
 
   const schema = {
     type: 'OBJECT',
     properties: {
-      title: { type: 'STRING' },
-      description: { type: 'STRING' },
-      canonical: { type: 'STRING' },
+      title: { type: 'STRING', description: 'SEO meta title 50-65 chars' },
+      description: { type: 'STRING', description: 'SEO meta description 125-155 chars' },
+      canonical: { type: 'STRING', description: `Exact canonical URL ${canonicalUrl}` },
       keywords: { type: 'ARRAY', items: { type: 'STRING' } },
       ogTitle: { type: 'STRING' },
       ogDescription: { type: 'STRING' }
@@ -496,16 +681,15 @@ Rules:
     required: ['title', 'description', 'canonical', 'keywords', 'ogTitle', 'ogDescription']
   };
 
-  log('info', `[generate] Stage 5: SEO metadata`);
+  log('info', '[generate] Stage 5: SEO metadata');
   let attempt = 0;
   while (attempt < 2) {
     try {
-      const raw = await callGemini(prompt, 512, schema);
+      const raw = await callAI(prompt, 768, schema, 'seo_metadata');
       const parsed = JSON.parse(raw);
       if (!parsed.title || !parsed.description || !Array.isArray(parsed.keywords) || parsed.keywords.length === 0) {
         throw new Error('Invalid SEO structure');
       }
-      // Deterministically lock canonical to the true deployed site domain & slug
       parsed.canonical = canonicalUrl;
       parsed.keywords = parsed.keywords.map(k => String(k).trim()).filter(Boolean).slice(0, 8);
       return parsed;
@@ -537,14 +721,10 @@ async function generateArticle(topic) {
       const slug = slugify(topic.title);
       const canonicalUrl = `${domain}/blogs/${slug}.html`;
 
-      // Stage 0: External Research
       const researchData = await conductResearch(topic);
       const sources = researchData.sources || [];
-
-      // Internal linking suggestions based on existing blogs & portfolio pages
       const linkContext = findRelatedContent({ title: topic.title, slug, category: topic.category, tags: [topic.category] }, existingBlogs, 3);
 
-      // Stages 1-4
       const research = await generateResearchBrief(topic, researchData);
       const outline = await generateOutline(topic, research);
       let draft = await generateDraft(topic, research, outline, researchData, linkContext);
@@ -564,7 +744,6 @@ async function generateArticle(topic) {
         const revisedDraft = await reviseDraft(topic, draft, review, researchData);
         const revisedReview = await technicalReview(topic, revisedDraft, sources);
 
-        // Keep revised version if it did not regress into rejection or unsupported claims
         if (
           revisedReview.recommendation !== 'reject' &&
           revisedReview.unsupportedClaims.length === 0 &&
@@ -579,7 +758,7 @@ async function generateArticle(topic) {
       }
 
       if (review.recommendation === 'reject') {
-        log('warn', `[generate] Article rejected by Technical Review.`);
+        log('warn', '[generate] Article rejected by Technical Review.');
       }
 
       const seo = await generateSEOMetadata(topic, draft, slug, canonicalUrl);
@@ -660,7 +839,10 @@ if (require.main === module) {
 
 module.exports = {
   generateArticle,
-  callGemini,
+  callAI,
+  callGemini: callAI,
+  normalizeJsonSchema,
+  extractJsonFromText,
   sanitizeArticleHtml,
   cleanLatexText
 };

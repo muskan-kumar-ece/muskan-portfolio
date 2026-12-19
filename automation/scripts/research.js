@@ -27,13 +27,20 @@ const STOP_WORDS = new Set([
  */
 async function deriveSearchConcepts(topicTitle) {
   const prompt = `Extract exactly 3 concise technical search phrases (2 to 3 words each, no operators or quotes) to search academic and engineering databases for this topic: "${topicTitle}".
-Return a JSON array of 3 strings. Example: ["tinyml microcontrollers", "neural network quantization", "embedded inference"]`;
-  const schema = { type: 'ARRAY', items: { type: 'STRING' } };
+Return a JSON object with a "queries" array of 3 strings. Example: {"queries": ["tinyml microcontrollers", "neural network quantization", "embedded inference"]}`;
+  const schema = {
+    type: 'OBJECT',
+    properties: {
+      queries: { type: 'ARRAY', items: { type: 'STRING' } }
+    },
+    required: ['queries']
+  };
 
   try {
-    const { callGemini } = require('./generate');
-    const raw = await callGemini(prompt, 256, schema);
-    const concepts = JSON.parse(raw);
+    const { callAI } = require('./generate');
+    const raw = await callAI(prompt, 512, schema, 'search_concepts');
+    const parsed = JSON.parse(raw);
+    const concepts = Array.isArray(parsed) ? parsed : parsed?.queries;
     if (Array.isArray(concepts) && concepts.length > 0) {
       return concepts
         .map(c => String(c).replace(/["']/g, '').trim())

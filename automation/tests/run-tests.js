@@ -17,7 +17,7 @@ const {
   normalizeRelativeUrl
 } = require('../utils/helpers');
 const { validateArticle } = require('../scripts/validate');
-const { sanitizeArticleHtml } = require('../scripts/generate');
+const { sanitizeArticleHtml, normalizeJsonSchema, extractJsonFromText } = require('../scripts/generate');
 const { renderArticleHtml, publishArticle } = require('../scripts/publish');
 const { generateSitemap, validateSiteLinks, checkRobotsTxt, normalizeSitemapDate } = require('../scripts/seo');
 const { selectTopics, findRelatedContent } = require('../scripts/topics');
@@ -164,7 +164,7 @@ test('6. Wrong SEO canonical (example.com), raw LaTeX ($...$), and Markdown (**b
   assert(r3.errors.some(e => e.includes('Markdown')));
 });
 
-test('7. Leaked API keys (AIza..., AQ...., sk-...) are blocked across payload', () => {
+test('7. Leaked API keys (sk-or-v1-..., AIza..., AQ....) are blocked across payload', () => {
   const leak1 = makeValidArticle();
   const fakeGoogleKey = ['AIza', 'SyFakeTestToken', '0'.repeat(24)].join('');
   leak1.content += `<p>${fakeGoogleKey}</p>`;
@@ -174,6 +174,30 @@ test('7. Leaked API keys (AIza..., AQ...., sk-...) are blocked across payload', 
   const fakeGeminiToken = ['AQ', '.', 'TestFixtureToken', 'X'.repeat(32)].join('');
   leak2.content += `<p>${fakeGeminiToken}</p>`;
   assert.strictEqual(validateArticle(leak2, []).passed, false);
+
+  const leak3 = makeValidArticle();
+  const fakeOpenRouterKey = ['sk', '-or-v1-', 'a'.repeat(48)].join('');
+  leak3.content += `<p>${fakeOpenRouterKey}</p>`;
+  assert.strictEqual(validateArticle(leak3, []).passed, false);
+});
+
+test('7b. OpenRouter schema normalization and JSON extraction handle reasoning tags and markdown fences', () => {
+  const normalized = normalizeJsonSchema({
+    type: 'OBJECT',
+    properties: {
+      score: { type: 'INTEGER' },
+      tags: { type: 'ARRAY', items: { type: 'STRING' } }
+    }
+  });
+  assert.strictEqual(normalized.type, 'object');
+  assert.strictEqual(normalized.additionalProperties, false);
+  assert.deepStrictEqual(normalized.required, ['score', 'tags']);
+  assert.strictEqual(normalized.properties.tags.items.type, 'string');
+
+  const messy = '<think>Analyzing...</think>\n```json\n{"score": 95, "ok": true}\n```';
+  const extracted = JSON.parse(extractJsonFromText(messy));
+  assert.strictEqual(extracted.score, 95);
+  assert.strictEqual(extracted.ok, true);
 });
 
 test('8. sanitizeArticleHtml strips markdown fences, **bold**, $LaTeX$, and unsafe scripts', () => {

@@ -8,11 +8,19 @@
     "author": "Muskan Kumar"
   },
   "ai": {
+    "provider": "openrouter",
     "models": [
+      "z-ai/glm-5.3:free",
+      "nvidia/nemotron-3.5-super-vl:free",
+      "prime-intellect/intellect-4:free",
+      "google/gemma-4-31b-it:free",
+      "openrouter/free"
+    ],
+    "fallbackGeminiModels": [
       "gemini-3.6-flash",
       "gemini-3.5-flash-lite"
     ],
-    "requestTimeoutMs": 45000
+    "requestTimeoutMs": 60000
   },
   "generation": {
     "blogsPerRun": 1,

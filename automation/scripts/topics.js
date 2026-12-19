@@ -226,8 +226,29 @@ function findRelatedContent(articleOrTopic, existingBlogs = [], maxResults = 3) 
   return { relatedArticles: scoredArticles, portfolioLinks };
 }
 
+function scoreAndFilterTopics(candidates, existing, topicsConfig, count) {
+  const prohibited = topicsConfig.prohibitedPatterns || [];
+  return candidates
+    .filter(t => t && t.title && t.category && !isProhibited(t.title, prohibited))
+    .filter(t => {
+      const slug = slugify(t.title);
+      return slug && !existing.slugs.has(slug);
+    })
+    .filter(t => {
+      const maxSim = existing.titles.reduce((m, e) => Math.max(m, textSimilarity(t.title, e)), 0);
+      return maxSim < 0.50;
+    })
+    .map(t => ({
+      title: String(t.title).trim(),
+      category: String(t.category).trim(),
+      score: scoreTopic(t, existing, topicsConfig)
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, count);
+}
+
 /**
- * Main topic selection function.
+ * Main synchronous topic selection from curated seed pool.
  */
 function selectTopics(count = 1) {
   const settings = loadSettings();
@@ -241,28 +262,65 @@ function selectTopics(count = 1) {
 
   const existing = getExistingTopics(blogs);
   const candidates = generateCandidateTopics(topicsConfig);
-  const prohibited = topicsConfig.prohibitedPatterns || [];
+  const selected = scoreAndFilterTopics(candidates, existing, topicsConfig, count);
 
-  const scored = candidates
-    .filter(t => !isProhibited(t.title, prohibited))
-    .filter(t => {
-      const slug = slugify(t.title);
-      return !existing.slugs.has(slug);
-    })
-    .filter(t => {
-      const maxSim = existing.titles.reduce((m, e) => Math.max(m, textSimilarity(t.title, e)), 0);
-      return maxSim < 0.50;
-    })
-    .map(t => ({
-      ...t,
-      score: scoreTopic(t, existing, topicsConfig)
-    }))
-    .sort((a, b) => b.score - a.score);
+  log('info', `Scored ${candidates.length} seed topics -> selected ${selected.length}`);
+  selected.forEach(t => log('info', `  Selected [${t.score}/60]: ${t.title}`));
 
-  log('info', `Scored ${scored.length} candidate topics`);
-  scored.slice(0, count).forEach(t => log('info', `  Selected [${t.score}/60]: ${t.title}`));
+  return selected;
+}
 
-  return scored.slice(0, count);
+/**
+ * Async topic selection: uses curated seed pool first, and seamlessly expands via AI
+ * once all curated topics have been published so daily cron runs never run dry.
+ */
+async function selectTopicsOrExpand(count = 1) {
+  const seedSelected = selectTopics(count);
+  if (seedSelected.length >= count) return seedSelected;
+
+  const settings = loadSettings();
+  const topicsConfig = loadTopicsConfig();
+  const blogs = loadJSON('blogs.json') || [];
+  const existing = getExistingTopics(blogs);
+
+  const categories = Object.keys(topicsConfig?.categories || {});
+  const recentTitles = existing.titles.slice(0, 25).join('; ');
+  const prompt = `Suggest 8 original, deep technical engineering blog topics for an ECE / AI / software builder portfolio.
+Allowed categories (exact spelling): ${categories.join(', ')}.
+Topics already published (DO NOT repeat or overlap): ${recentTitles || 'None'}.
+Focus on concrete hardware/software mechanisms (embedded systems, Edge AI, microcontrollers, electronics, PCB, IoT, robotics, systems software, engineering careers). Avoid clickbait.`;
+
+  const schema = {
+    type: 'OBJECT',
+    properties: {
+      topics: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            title: { type: 'STRING' },
+            category: { type: 'STRING' }
+          },
+          required: ['title', 'category']
+        }
+      }
+    },
+    required: ['topics']
+  };
+
+  try {
+    const { callAI } = require('./generate');
+    log('info', '[topics] Curated pool exhausted; generating fresh candidate topics via AI...');
+    const raw = await callAI(prompt, 1024, schema, 'topic_candidates');
+    const parsed = JSON.parse(raw);
+    const aiCandidates = Array.isArray(parsed?.topics) ? parsed.topics : [];
+    const combined = [...seedSelected, ...scoreAndFilterTopics(aiCandidates, existing, topicsConfig, count - seedSelected.length)];
+    combined.forEach(t => log('info', `  AI Selected [${t.score}/60]: ${t.title}`));
+    return combined.slice(0, count);
+  } catch (err) {
+    log('warn', `[topics] AI topic expansion unavailable: ${err.message}`);
+    return seedSelected;
+  }
 }
 
 if (require.main === module) {
@@ -273,6 +331,7 @@ if (require.main === module) {
 
 module.exports = {
   selectTopics,
+  selectTopicsOrExpand,
   scoreTopic,
   generateCandidateTopics,
   findRelatedContent,
