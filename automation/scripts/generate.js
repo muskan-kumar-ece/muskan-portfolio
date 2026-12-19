@@ -41,10 +41,13 @@ function getOpenRouterModels(settings) {
   const list = settings?.ai?.models;
   if (Array.isArray(list) && list.length > 0) return list;
   return [
-    'z-ai/glm-5.3:free',
-    'nvidia/nemotron-3.5-super-vl:free',
-    'prime-intellect/intellect-4:free',
     'google/gemma-4-31b-it:free',
+    'google/gemma-4-26b-a4b-it:free',
+    'z-ai/glm-5.3:free',
+    'nvidia/nemotron-3-ultra-550b-a55b:free',
+    'prime-intellect/intellect-4:free',
+    'nvidia/nemotron-3.5-super-vl:free',
+    'nvidia/nemotron-3.5-lightning:free',
     'openrouter/free'
   ];
 }
@@ -175,52 +178,75 @@ async function requestOpenRouterModel(model, prompt, maxTokens, schema, schemaNa
     'X-Title': 'Muskan Kumar Portfolio Blog Engine'
   };
 
-  const basePayload = {
-    model,
-    messages: [{ role: 'user', content: prompt }],
-    max_tokens: maxTokens
-  };
+  // Give thinking models generous token headroom so reasoning never truncates actual content
+  const effectiveMaxTokens = Math.max(maxTokens, schema ? 2500 : 4096);
 
-  if (schema) {
-    const normalized = normalizeJsonSchema(schema);
-    basePayload.response_format = {
-      type: 'json_schema',
-      json_schema: {
-        name: schemaName || 'structured_response',
-        strict: true,
-        schema: normalized
-      }
+  const attemptCall = async (useSchemaMode, reasoningCfg) => {
+    const payload = {
+      model,
+      messages: [{ role: 'user', content: prompt }],
+      max_tokens: effectiveMaxTokens
     };
-    basePayload.plugins = [{ id: 'response-healing' }];
-    basePayload.reasoning = { effort: 'low', exclude: true };
-  } else {
-    basePayload.reasoning = { exclude: true };
-  }
+
+    if (reasoningCfg) {
+      payload.reasoning = reasoningCfg;
+    }
+
+    if (schema && useSchemaMode === 'json_schema') {
+      payload.response_format = {
+        type: 'json_schema',
+        json_schema: {
+          name: schemaName || 'structured_response',
+          strict: true,
+          schema: normalizeJsonSchema(schema)
+        }
+      };
+      payload.plugins = [{ id: 'response-healing' }];
+    } else if (schema && useSchemaMode === 'json_object') {
+      payload.response_format = { type: 'json_object' };
+      payload.plugins = [{ id: 'response-healing' }];
+    }
+
+    return await postJsonRequest(url, headers, payload, timeoutMs);
+  };
 
   let json;
   try {
-    json = await postJsonRequest(url, headers, basePayload, timeoutMs);
+    json = await attemptCall(schema ? 'json_schema' : 'none', { effort: 'minimal', exclude: true });
   } catch (err) {
-    // Graceful parameter fallback if a free endpoint rejects strict json_schema or reasoning field
-    if (err.statusCode === 400 && (schema || basePayload.reasoning)) {
-      const relaxedPayload = {
-        model,
-        messages: [{ role: 'user', content: prompt }],
-        max_tokens: maxTokens
-      };
-      if (schema) {
-        relaxedPayload.response_format = { type: 'json_object' };
+    if (err.statusCode === 400) {
+      // Some free models reject strict json_schema, plugins, or reasoning effort; retry cleanly
+      try {
+        json = await attemptCall(schema ? 'json_object' : 'none', null);
+      } catch (err2) {
+        if (err2.statusCode === 400 && schema) {
+          json = await attemptCall('none', null);
+        } else {
+          throw err2;
+        }
       }
-      json = await postJsonRequest(url, headers, relaxedPayload, timeoutMs);
     } else {
       throw err;
     }
   }
 
-  let text = json?.choices?.[0]?.message?.content;
-  if (!text || !String(text).trim()) {
-    throw new Error('Empty response content from OpenRouter');
+  const choice = json?.choices?.[0];
+  let text = choice?.message?.content;
+  if ((!text || !String(text).trim()) && choice?.finish_reason === 'length') {
+    // Retry once with disabled reasoning if thinking exhausted max_tokens
+    try {
+      const retryJson = await attemptCall(schema ? 'json_object' : 'none', { enabled: false });
+      text = retryJson?.choices?.[0]?.message?.content;
+      if (retryJson?.model) json = retryJson;
+    } catch (_) {}
   }
+
+  if (!text || !String(text).trim()) {
+    const finish = choice?.finish_reason || 'unknown';
+    const routed = json?.model || model;
+    throw new Error(`Empty response content from ${routed} (finish_reason: ${finish})`);
+  }
+
   text = String(text).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
   if (schema) {
     return extractJsonFromText(text);
@@ -253,13 +279,15 @@ function filterActiveModels(models) {
   return models.filter(m => (modelCooldowns.get(m) || 0) <= now);
 }
 
+let lastOpenRouterCallAt = 0;
+
 /**
- * Call configured AI provider (OpenRouter free models by default, with fallback & cooldowns).
+ * Call configured AI provider (OpenRouter free models by default, with fallback & cooldown waits).
  */
 async function callAI(prompt, maxTokens = 4096, schema = null, schemaName = 'structured_output') {
   const settings = loadSettings();
   const provider = getActiveProvider(settings);
-  const timeoutMs = settings?.ai?.requestTimeoutMs || 60000;
+  const timeoutMs = settings?.ai?.requestTimeoutMs || 75000;
   const openRouterKey = process.env.OPENROUTER_API_KEY;
   const geminiKey = process.env.GEMINI_API_KEY;
 
@@ -273,46 +301,64 @@ async function callAI(prompt, maxTokens = 4096, schema = null, schemaName = 'str
   let lastError = null;
 
   if (provider === 'openrouter' && openRouterKey) {
-    const models = getOpenRouterModels(settings);
-    let active = filterActiveModels(models);
-
-    if (active.length === 0) {
-      const soonest = models
-        .map(m => ({ model: m, until: modelCooldowns.get(m) || 0 }))
-        .filter(x => Number.isFinite(x.until) && x.until > Date.now())
-        .sort((a, b) => a.until - b.until);
-
-      if (soonest.length > 0 && soonest[0].until - Date.now() <= 15000) {
-        const waitMs = soonest[0].until - Date.now() + 250;
-        log('info', `[generate] Waiting ${Math.ceil(waitMs / 1000)}s for OpenRouter cooldown (${soonest[0].model})`);
-        await new Promise(r => setTimeout(r, waitMs));
-        active = [soonest[0].model];
-      } else {
-        active = models.filter(m => Number.isFinite(modelCooldowns.get(m) || 0));
-      }
+    // Gentle pacing between OpenRouter free calls to avoid RPM burst throttling
+    const sinceLast = Date.now() - lastOpenRouterCallAt;
+    if (lastOpenRouterCallAt > 0 && sinceLast < 1500) {
+      await new Promise(r => setTimeout(r, 1500 - sinceLast));
     }
 
-    for (const model of active) {
-      log('info', `[generate] Trying OpenRouter model: ${model}`);
-      try {
-        return await requestOpenRouterModel(model, prompt, maxTokens, schema, schemaName, openRouterKey, timeoutMs);
-      } catch (err) {
-        const msg = err.message || '';
-        if (err.statusCode === 401 || err.statusCode === 402 || /invalid api key|unauthorized/i.test(msg)) {
-          throw new Error(`OpenRouter authentication error: ${msg}`);
+    const models = getOpenRouterModels(settings);
+
+    const tryPass = async (candidateModels) => {
+      for (const model of candidateModels) {
+        log('info', `[generate] Trying OpenRouter model: ${model}`);
+        try {
+          lastOpenRouterCallAt = Date.now();
+          return await requestOpenRouterModel(model, prompt, maxTokens, schema, schemaName, openRouterKey, timeoutMs);
+        } catch (err) {
+          const msg = err.message || '';
+          if (err.statusCode === 401 || err.statusCode === 402 || /invalid api key|unauthorized/i.test(msg)) {
+            throw new Error(`OpenRouter authentication error: ${msg}`);
+          }
+          if (err.statusCode === 404 || /no endpoints found|not found|unavailable/i.test(msg)) {
+            modelCooldowns.set(model, Infinity);
+            log('warn', `[generate] OpenRouter model ${model} unavailable; disabling for this run.`);
+          } else if (err.statusCode === 429 || /rate limit|quota|too many requests/i.test(msg)) {
+            const retryMs = Math.min(parseRetryMs(msg, err.headers), 45000);
+            modelCooldowns.set(model, Date.now() + retryMs);
+            log('warn', `[generate] OpenRouter model ${model} rate limited; cooling down ${Math.ceil(retryMs / 1000)}s and falling back.`);
+          } else {
+            // Brief 12s cooldown on transient upstream empty/5xx error before rotating
+            modelCooldowns.set(model, Date.now() + 12000);
+            log('warn', `[generate] OpenRouter model ${model} failed: ${msg}. Falling back to next model...`);
+          }
+          lastError = err;
         }
-        if (err.statusCode === 404 || /no endpoints found|not found|unavailable/i.test(msg)) {
-          modelCooldowns.set(model, Infinity);
-          log('warn', `[generate] OpenRouter model ${model} unavailable; disabling for this run.`);
-        } else if (err.statusCode === 429 || /rate limit|quota|too many requests/i.test(msg)) {
-          const retryMs = parseRetryMs(msg, err.headers);
-          modelCooldowns.set(model, Date.now() + retryMs);
-          log('warn', `[generate] OpenRouter model ${model} rate limited; cooling down ${Math.ceil(retryMs / 1000)}s and falling back.`);
-        } else {
-          log('warn', `[generate] OpenRouter model ${model} failed: ${msg}. Falling back to next model...`);
-        }
-        lastError = err;
       }
+      return null;
+    };
+
+    let active = filterActiveModels(models);
+    if (active.length > 0) {
+      const res = await tryPass(active);
+      if (res) return res;
+    }
+
+    // If first pass failed due to short RPM/transient cooldowns, wait once up to 22s for soonest model
+    const soonest = models
+      .map(m => ({ model: m, until: modelCooldowns.get(m) || 0 }))
+      .filter(x => Number.isFinite(x.until))
+      .sort((a, b) => a.until - b.until);
+
+    if (soonest.length > 0) {
+      const waitMs = Math.max(0, Math.min(soonest[0].until - Date.now() + 300, 22000));
+      if (waitMs > 0) {
+        log('info', `[generate] Waiting ${Math.ceil(waitMs / 1000)}s for OpenRouter cooldown (${soonest[0].model})...`);
+        await new Promise(r => setTimeout(r, waitMs));
+      }
+      const secondPass = filterActiveModels(models);
+      const res2 = await tryPass(secondPass.length > 0 ? secondPass : [soonest[0].model]);
+      if (res2) return res2;
     }
   }
 
@@ -508,7 +554,7 @@ OUTPUT FORMAT & QUALITY RULES:
 9. Zero fabricated statistics, zero invented benchmarks, zero generic AI hype ("revolutionize", "game-changer", "In today's fast-paced world", "In summary, we learned"). Avoid em-dashes where hyphens or punctuation read cleaner.`;
 
   log('info', '[generate] Stage 3: Draft');
-  const rawDraft = await callAI(prompt, 6144);
+  const rawDraft = await callAI(prompt, 10000);
   return sanitizeArticleHtml(rawDraft);
 }
 
@@ -639,7 +685,7 @@ Instructions:
 4. Maintain 1500-2200 words of crisp, high-signal systems engineering prose.`;
 
   log('info', '[generate] Stage 4b: Targeted editorial polish/revision pass');
-  const revisedRaw = await callAI(prompt, 6144);
+  const revisedRaw = await callAI(prompt, 10000);
   return sanitizeArticleHtml(revisedRaw);
 }
 
