@@ -148,13 +148,16 @@ function wordCount(text) {
  */
 function textSimilarity(a, b) {
   const tokenize = s => new Set(
-    s.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 3)
+    String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 3)
   );
   const setA = tokenize(a);
   const setB = tokenize(b);
-  const intersection = [...setA].filter(t => setB.has(t)).length;
   const minSize = Math.min(setA.size, setB.size);
-  return minSize === 0 ? 0 : intersection / minSize;
+  if (minSize === 0) return 0;
+  const intersection = [...setA].filter(t => setB.has(t)).length;
+  // Require meaningful token count so 1-2 word strings don't score 1.0 on a common word
+  if (minSize < 3 && intersection < 2) return 0;
+  return intersection / minSize;
 }
 
 /**
