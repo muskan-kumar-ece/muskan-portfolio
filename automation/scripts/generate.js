@@ -208,15 +208,19 @@ async function requestOpenRouterModel(model, prompt, maxTokens, schema, schemaNa
 
   let json;
   try {
-    json = await attemptCall(schema ? 'json_schema' : 'none', { effort: 'minimal', exclude: true });
+    // Prefer disabling reasoning when supported (non-reasoning text), fallback cleanly to minimal effort or default
+    const reasoningInit = maxTokens >= 8000 ? { enabled: false } : { effort: 'minimal', exclude: true };
+    json = await attemptCall(schema ? 'json_schema' : 'none', reasoningInit);
   } catch (err) {
     if (err.statusCode === 400) {
-      // Some free models reject strict json_schema, plugins, or reasoning effort; retry cleanly
       try {
-        json = await attemptCall(schema ? 'json_object' : 'none', null);
+        json = await attemptCall(schema ? 'json_object' : 'none', { effort: 'minimal', exclude: true });
       } catch (err2) {
-        if (err2.statusCode === 400 && schema) {
-          json = await attemptCall('none', null);
+        if (err2.statusCode === 400) {
+          json = await attemptCall(schema ? 'json_object' : 'none', null).catch(async err3 => {
+            if (err3.statusCode === 400 && schema) return await attemptCall('none', null);
+            throw err3;
+          });
         } else {
           throw err2;
         }
@@ -515,10 +519,11 @@ OUTPUT FORMAT & QUALITY RULES:
 6. Length & Depth: Target 1600-2000 words (strictly above 1300 words). Explain mechanisms (memory maps, timing, hardware pipelines, bus contention, numerical behavior, instruction-level optimization, hardware accelerators) rather than high-level summaries.
 7. Include at least one concise, informative HTML comparison <table> comparing architectural options or trade-offs qualitatively/conceptually.
 8. Include one realistic, well-commented code or system implementation snippet inside <pre><code>...</code></pre> (escape < and > inside <code> as &lt; and &gt;).
-9. Zero fabricated statistics, zero invented benchmarks, zero generic AI hype ("revolutionize", "game-changer", "In today's fast-paced world", "In summary, we learned"). Avoid em-dashes where hyphens or punctuation read cleaner.`;
+9. End with a complete <h2>Engineering FAQ</h2> (2-3 Q&As) and a crisp closing <h2>Conclusion</h2>. NEVER cut off mid-sentence.
+10. Zero fabricated statistics, zero invented benchmarks, zero generic AI hype ("revolutionize", "game-changer", "In today's fast-paced world", "In summary, we learned"). Avoid em-dashes where hyphens or punctuation read cleaner.`;
 
   log('info', '[generate] Stage 3: Draft');
-  const rawDraft = await callAI(prompt, 10000);
+  const rawDraft = await callAI(prompt, 24000);
   return sanitizeArticleHtml(rawDraft);
 }
 
@@ -548,12 +553,12 @@ Score each dimension strictly from 0 to 20 based on actual quality (do NOT award
 2. depth (0-20): Explains hardware/software mechanisms deeply, covers constraints, hardware acceleration/architecture, trade-offs, and failure modes.
 3. clarity (0-20): Clean publication-grade headings (deduct if meta-headings like "Introduction Angle" exist), logical flow, HTML cleanliness (deduct heavily if raw LaTeX $...$ or markdown ** appears), tables & formatted code.
 4. originality (0-20): Authentic builder/ECE systems insight, practical implementation advice, avoids generic textbook fluff and AI cliches.
-5. seoQuality (0-20): Strong scannable H2/H3 hierarchy, descriptive sections matching search intent, helpful FAQ/takeaways, zero keyword stuffing.
+5. seoQuality (0-20): Strong scannable H2/H3 structure, comparison table, code clarity, practical FAQ, and closing synthesis inside the article body (note: HTML <title> and <meta name="description"> are generated separately in the next stage — do NOT deduct for missing meta tags).
 
 Calculate total score = sum of all 5 dimensions (0-100).
 Set recommendation:
-- "pass" if solid overall (score >= 85 and no critical unsupported claims or cut-off endings)
-- "revise" if fixable technical gaps, formatting leaks ($...$ or **), robotic headings, or missing topics exist
+- "pass" if accurate, complete (ends cleanly with a proper conclusion, never mid-sentence), and >= 85
+- "revise" if cut off mid-sentence, missing key technical topics/FAQ/conclusion, or has formatting leaks ($...$ or **)
 - "reject" if fundamentally inaccurate, shallow, or fabricated
 
 List specific, actionable items in issues, missingTopics, and unsupportedClaims (empty arrays if none).`;
@@ -645,11 +650,11 @@ Specific Editorial Feedback to Resolve:
 Instructions:
 1. Return clean semantic HTML ONLY (no <html>, <head>, <body>, <h1> wrappers, no \`\`\`html fences).
 2. Fix EVERY listed issue, integrate every missing topic deeply (explain exact hardware/software mechanics), and remove/qualify any unsupported claim.
-3. Ensure zero raw LaTeX ($...$), zero markdown syntax (**), zero placeholder headings ("Introduction Angle"), and include a clean HTML comparison <table> + well-commented code block + concise FAQ section if not already strong.
+3. Ensure zero raw LaTeX ($...$), zero markdown syntax (**), zero placeholder headings ("Introduction Angle"), and include a clean HTML comparison <table> + well-commented code block + concise FAQ section + complete closing <h2>Conclusion</h2>. Never truncate mid-sentence.
 4. Maintain 1500-2200 words of crisp, high-signal systems engineering prose.`;
 
   log('info', '[generate] Stage 4b: Targeted editorial polish/revision pass');
-  const revisedRaw = await callAI(prompt, 10000);
+  const revisedRaw = await callAI(prompt, 24000);
   return sanitizeArticleHtml(revisedRaw);
 }
 
@@ -713,6 +718,13 @@ Rules:
   }
 }
 
+function isHtmlComplete(html) {
+  const trimmed = String(html || '').trim();
+  if (!trimmed.endsWith('>')) return false;
+  const plain = trimmed.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return /[.!?)"'\]]$/.test(plain);
+}
+
 /**
  * Main article generation function.
  */
@@ -739,7 +751,9 @@ async function generateArticle(topic) {
       let draft = await generateDraft(topic, researchBriefAndOutline, researchData, linkContext);
       let review = await technicalReview(topic, draft, sources);
 
+      const initialComplete = isHtmlComplete(draft);
       const needsPolish = (
+        !initialComplete ||
         review.recommendation === 'revise' ||
         (review.recommendation === 'pass' && (
           review.score < polishThreshold ||
@@ -749,20 +763,24 @@ async function generateArticle(topic) {
       );
 
       if (maxRevisions > 0 && needsPolish && review.recommendation !== 'reject') {
-        log('info', `[generate] Running targeted polish pass (current score: ${review.score}/100, missing: ${review.missingTopics.length}, issues: ${review.issues.length})`);
+        log('info', `[generate] Running targeted polish pass (current score: ${review.score}/100, rec: ${review.recommendation}, complete: ${initialComplete})`);
         const revisedDraft = await reviseDraft(topic, draft, review, researchData);
         const revisedReview = await technicalReview(topic, revisedDraft, sources);
+        const revisedComplete = isHtmlComplete(revisedDraft);
 
-        if (
+        const improved = (
           revisedReview.recommendation !== 'reject' &&
           revisedReview.unsupportedClaims.length === 0 &&
-          (revisedReview.score >= review.score || review.recommendation === 'revise')
-        ) {
+          (revisedComplete || !initialComplete) &&
+          (revisedReview.score >= review.score || (!initialComplete && revisedComplete))
+        );
+
+        if (improved) {
           draft = revisedDraft;
           review = revisedReview;
           log('info', `[generate] Post-polish score: ${review.score}/100 (${review.recommendation})`);
         } else {
-          log('warn', `[generate] Retaining initial draft (revised score: ${revisedReview.score}/100, rec: ${revisedReview.recommendation})`);
+          log('warn', `[generate] Retaining initial draft (${review.score}/100, complete:${initialComplete}) over revised (${revisedReview.score}/100, complete:${revisedComplete})`);
         }
       }
 

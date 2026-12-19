@@ -161,8 +161,8 @@ function validateArticle(article, existingBlogs = []) {
   if (article.review?.unsupportedClaims?.length > 0) {
     errors.push(`Unsupported claims detected: ${article.review.unsupportedClaims.join('; ')}`);
   }
-  if (article.review?.recommendation === 'reject') {
-    errors.push('AI Review explicitly recommended rejection');
+  if (article.review?.recommendation !== 'pass') {
+    errors.push(`AI Review recommendation is "${article.review?.recommendation || 'missing'}" (must be "pass")`);
   }
 
   // ── 13. Prohibited patterns ──────────────────────────────────────────────
@@ -228,6 +228,24 @@ function validateArticle(article, existingBlogs = []) {
   }
   if (/\$[A-Za-z\\][^$\n]{1,100}\$/.test(proseOnly) || /\$\$[\s\S]{1,120}?\$\$/.test(proseOnly)) {
     errors.push('Content contains unrendered LaTeX math ($...$) — use plain HTML/Unicode instead');
+  }
+
+  // Detect mid-sentence truncation or unclosed structural HTML tags
+  const trimmedHtml = content.trim();
+  if (trimmedHtml && !/>$/.test(trimmedHtml)) {
+    errors.push('Content appears truncated (does not end with a closing HTML tag)');
+  } else {
+    const lastText = plainText.trim();
+    if (lastText && !/[.!?)"'\]]$/.test(lastText)) {
+      errors.push('Content appears truncated mid-sentence at the end');
+    }
+  }
+  for (const tag of ['p', 'pre', 'table', 'ul', 'ol']) {
+    const opens = (content.match(new RegExp(`<${tag}(?:\\s|>)`, 'gi')) || []).length;
+    const closes = (content.match(new RegExp(`</${tag}>`, 'gi')) || []).length;
+    if (opens > closes) {
+      errors.push(`Unclosed <${tag}> HTML tag detected (${opens} open, ${closes} closed)`);
+    }
   }
 
   // ── 17. Internal links & Source URLs ─────────────────────────────────────

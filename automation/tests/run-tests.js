@@ -162,6 +162,18 @@ test('6. Wrong SEO canonical (example.com), raw LaTeX ($...$), and Markdown (**b
   const r3 = validateArticle(badMarkdown, []);
   assert.strictEqual(r3.passed, false);
   assert(r3.errors.some(e => e.includes('Markdown')));
+
+  const truncated = makeValidArticle();
+  truncated.content += '<p>Pushing the design toward';
+  const r4 = validateArticle(truncated, []);
+  assert.strictEqual(r4.passed, false);
+  assert(r4.errors.some(e => e.includes('truncated') || e.includes('Unclosed')));
+
+  const reviseOnly = makeValidArticle();
+  reviseOnly.review.recommendation = 'revise';
+  const r5 = validateArticle(reviseOnly, []);
+  assert.strictEqual(r5.passed, false);
+  assert(r5.errors.some(e => e.includes('must be "pass"')));
 });
 
 test('7. Leaked API keys (sk-or-v1-..., AIza..., AQ....) are blocked across payload', () => {
