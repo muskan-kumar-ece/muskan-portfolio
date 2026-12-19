@@ -1,5 +1,35 @@
 [
   {
+    "title": "Edge AI on Microcontrollers: How TinyML Is Changing Embedded Systems",
+    "slug": "edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems",
+    "description": "Explore TinyML on microcontrollers: model compression, CMSIS-NN, TFLite Micro, and low-power always-on inference for embedded systems.",
+    "category": "AI",
+    "tags": [
+      "TinyML",
+      "microcontrollers",
+      "edge AI",
+      "Cortex-M",
+      "TensorFlow Lite Micro",
+      "CMSIS-NN",
+      "model quantization"
+    ],
+    "author": "Muskan Kumar",
+    "date": "December 19, 2026",
+    "publishedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "readTime": "11 min read",
+    "readingTime": "11 min read",
+    "status": "published",
+    "featured": false,
+    "url": "blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html",
+    "articleUrl": "blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html",
+    "relatedArticles": [
+      "blogs/home-page-walkthrough.html",
+      "blogs/identity-page-notes.html",
+      "blogs/ecosystem-page-review.html"
+    ]
+  },
+  {
     "title": "Home Page Walkthrough: First Impression and Core Highlights",
     "slug": "home-page-walkthrough",
     "description": "A quick walkthrough of the homepage sections, layout choices, and the story they tell at first glance.",

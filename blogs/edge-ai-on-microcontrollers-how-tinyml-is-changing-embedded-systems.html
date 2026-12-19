@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TinyML on Microcontrollers: Edge AI for Embedded Systems | Muskan Kumar</title>
+    <meta name="description" content="Explore TinyML on microcontrollers: model compression, CMSIS-NN, TFLite Micro, and low-power always-on inference for embedded systems.">
+    <meta name="keywords" content="TinyML, microcontrollers, edge AI, Cortex-M, TensorFlow Lite Micro, CMSIS-NN, model quantization">
+    <meta name="author" content="Muskan Kumar">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://muskankumar.in/blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://muskankumar.in/blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html">
+    <meta property="og:title" content="Edge AI on Microcontrollers: How TinyML Is Changing Embedded Systems | Muskan Kumar">
+    <meta property="og:description" content="TinyML brings neural network inference to Cortex-M silicon. Learn quantization, TFLite Micro, CMSIS-NN, and always-on embedded AI.">
+    <meta property="og:site_name" content="Muskan Kumar">
+    <meta property="article:published_time" content="2026-12-19">
+    <meta property="article:modified_time" content="2026-12-19">
+    <meta property="article:section" content="AI">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://muskankumar.in/blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html">
+    <meta name="twitter:title" content="Edge AI on Microcontrollers: How TinyML Is Changing Embedded Systems | Muskan Kumar">
+    <meta name="twitter:description" content="TinyML brings neural network inference to Cortex-M silicon. Learn quantization, TFLite Micro, CMSIS-NN, and always-on embedded AI.">
+    <meta name="twitter:creator" content="@muskankumar7842">
+
+    <!-- Structured Data (BlogPosting + BreadcrumbList) -->
+    <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Edge AI on Microcontrollers: How TinyML Is Changing Embedded Systems",
+    "description": "Explore TinyML on microcontrollers: model compression, CMSIS-NN, TFLite Micro, and low-power always-on inference for embedded systems.",
+    "author": {
+      "@type": "Person",
+      "name": "Muskan Kumar",
+      "url": "https://muskankumar.in"
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "Muskan Kumar"
+    },
+    "datePublished": "2026-12-19",
+    "dateModified": "2026-12-19",
+    "articleSection": "AI",
+    "url": "https://muskankumar.in/blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://muskankumar.in/blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html"
+    },
+    "keywords": "TinyML, microcontrollers, edge AI, Cortex-M, TensorFlow Lite Micro, CMSIS-NN, model quantization"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://muskankumar.in/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Blog",
+        "item": "https://muskankumar.in/blog.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Edge AI on Microcontrollers: How TinyML Is Changing Embedded Systems",
+        "item": "https://muskankumar.in/blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html"
+      }
+    ]
+  }
+]
+</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="../css/responsive-global.css">
+    <link rel="stylesheet" href="../css/blog-post.css">
+</head>
+<body>
+    <div class="reading-progress-track" aria-hidden="true">
+        <div class="reading-progress-bar" id="reading-progress"></div>
+    </div>
+
+    <div class="preloader">
+        <div class="preloader-logo">MK</div>
+        <div class="preloader-bar"><div class="preloader-progress"></div></div>
+    </div>
+
+    <canvas id="particles-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;"></canvas>
+    <div class="gradient-mesh"></div>
+    <div class="menu-backdrop"></div>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="../index.html" class="navbar-logo"><span>MK</span></a>
+            <ul class="navbar-menu">
+                <li><a href="../index.html" class="navbar-link">Home</a></li>
+                <li><a href="../identity.html" class="navbar-link">Identity</a></li>
+                <li><a href="../ecosystem.html" class="navbar-link">Ecosystem</a></li>
+                <li><a href="../proof.html" class="navbar-link">Proof</a></li>
+                <li><a href="../timeline.html" class="navbar-link">Timeline</a></li>
+                <li><a href="../lab.html" class="navbar-link">Lab</a></li>
+                <li><a href="../blog.html" class="navbar-link active">Blog</a></li>
+                <li><a href="../gallery.html" class="navbar-link">Gallery</a></li>
+                <li><a href="../connect.html" class="navbar-link">Connect</a></li>
+            </ul>
+            <div class="navbar-actions">
+                <button class="theme-toggle" aria-label="Toggle theme"></button>
+                <button class="mobile-menu-btn" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="command-palette-backdrop"></div>
+    <div class="command-palette">
+        <input type="text" class="command-palette-input" placeholder="Type a command or search... (Ctrl+K)">
+        <div class="command-palette-results"></div>
+    </div>
+
+    <main class="article-shell">
+        <div class="container article-container">
+            <div class="article-layout">
+                <article class="article-main">
+                    <!-- Breadcrumb -->
+                    <nav class="article-breadcrumb" aria-label="Breadcrumb">
+                        <a href="../index.html">Home</a>
+                        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                        <a href="../blog.html">Blog</a>
+                        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                        <span class="breadcrumb-current">Edge AI on Microcontrollers: How TinyML Is Changing Embedded Systems</span>
+                    </nav>
+
+                    <!-- Meta header -->
+                    <header class="article-header">
+                        <div class="article-meta-row">
+                            <span class="article-category-badge">AI</span>
+                            <time class="article-meta-item" datetime="2026-12-19">December 19, 2026</time>
+                            <span class="article-meta-sep" aria-hidden="true">&middot;</span>
+                            <span class="article-meta-item">11 min read</span>
+                            <button type="button" class="article-share-btn" id="copy-article-link" aria-label="Copy article link">
+                                <i data-lucide="link" style="width:14px;height:14px;"></i>
+                                <span>Copy link</span>
+                            </button>
+                        </div>
+
+                        <h1 class="article-title">Edge AI on Microcontrollers: How TinyML Is Changing Embedded Systems</h1>
+
+                        <p class="article-lead">Explore TinyML on microcontrollers: model compression, CMSIS-NN, TFLite Micro, and low-power always-on inference for embedded systems.</p>
+                    </header>
+
+                    <!-- Mobile / Tablet Collapsible TOC -->
+                    <details class="article-toc-mobile" id="toc-mobile" hidden>
+                        <summary>
+                            <span>On this page</span>
+                            <i data-lucide="chevron-down" style="width:16px;height:16px;"></i>
+                        </summary>
+                        <nav aria-label="Article table of contents">
+                            <ul class="toc-list" id="toc-list-mobile"></ul>
+                        </nav>
+                    </details>
+
+                    <!-- Article body -->
+                    <div class="blog-content" id="article-body">
+                        <h2>The Resource Ceiling That Defines Edge AI on Microcontrollers</h2>
+
+<p>The central engineering problem in running machine learning on microcontrollers is not algorithmic accuracy; it is the physical mismatch between modern neural network workloads and the resource ceiling of embedded silicon. A typical Cortex-M class device offers tens to hundreds of kilobytes of SRAM, single-digit megabytes of Flash, and CPU clocks in the tens to hundreds of megahertz, all operating inside milliwatt or even microwatt power envelopes. When that silicon is tasked with inference—processing accelerometer streams, audio samples, or camera frames locally—the constraint determines whether a device computes at the edge or streams raw sensor data to the cloud. That trade-off directly shapes latency, bandwidth cost, and privacy in systems ranging from industrial predictive maintenance to hearing aids and always-on wake-word detection.</p>
+
+<p>TinyML exists in this narrow envelope. Unlike cloud inference, where a transformer can occupy gigabytes of VRAM and draw hundreds of watts, an edge deployment must fit the complete model, its activations, and its runtime stack into on-chip memory. There is no virtual memory paging on most microcontrollers. If a layer's intermediate activation buffer exceeds available SRAM, inference fails. Consequently, model size and memory footprint are not secondary concerns; they are the primary architectural boundary conditions.</p>
+
+<h2>Memory Architecture and Inference Pipelines on Cortex-M Silicon</h2>
+
+<p>Understanding TinyML requires understanding how data moves through the memory hierarchy of a microcontroller during inference. Most Cortex-M devices separate Flash (non-volatile program and model storage) from SRAM (volatile runtime memory). At inference time, the model weights are usually stored in Flash to conserve SRAM, while activations and intermediate tensors live in SRAM. Because Flash access is slower and often narrower than SRAM access, a naive implementation that streams weights directly from Flash during every multiply-accumulate operation creates a bus bottleneck.</p>
+
+<p>Engineers address this with a tensor arena—a statically allocated block of SRAM managed by the inference engine. The runtime partitions this arena into input buffers, output buffers, and scratch space for intermediate activations. The size of this arena is fixed at compile time, which means the model architect must calculate peak memory usage layer by layer before flashing the device. If the network uses depthwise separable convolutions, the activation map may shrink spatially while channel depth grows, creating a non-linear memory profile that must be simulated during the design phase rather than discovered at runtime.</p>
+
+<p>Timing is deterministic but tight. A single inference pass on a low-end Cortex-M4 might execute in tens of milliseconds, while higher-end Cortex-M7 cores with DSP extensions can reduce that to single-digit milliseconds for small networks. However, this timing assumes the instruction and data caches are warm and that there is no bus contention from DMA peripherals or radio stacks. In production embedded systems, inference must be scheduled alongside sensor sampling, Bluetooth Low Energy advertising, and power management, turning the CPU into a shared resource where inference latency competes with real-time control loops.</p>
+
+<h2>Model Compression: Quantization and Numerical Trade-offs</h2>
+
+<p>The standard technique for shrinking a neural network to fit an MCU is post-training quantization. A model trained in float32 is converted to int8, or in aggressive cases int4, reducing weight memory usage by up to four times compared to float32. Quantization maps floating-point weights to integer representations using a scale factor and a zero point. Each tensor is quantized independently, which means the dynamic range of one layer does not constrain another. This per-axis or per-tensor scaling preserves accuracy better than a single global scaling factor, particularly for layers with outlier weights.</p>
+
+<p>Quantization introduces bounded inference error. The rounding error from mapping float32 to int8 is typically small, but it accumulates across layers. In a deep network, the error can compound, shifting decision boundaries and reducing classification confidence. Engineers mitigate this with quantization-aware training, where the model is fine-tuned with simulated quantization noise so it learns weight distributions that are robust to integer arithmetic. On the target device, the runtime must also handle requantization between layers—converting the widened accumulator output back to int8 activations before feeding the next layer.</p>
+
+<p>The numerical behavior of int8 arithmetic on microcontrollers is well-defined but constrained. Most Cortex-M cores lack native floating-point units in their lower-end variants, so integer operations execute faster and consume less energy than float32 emulation in software. The trade-off is reduced dynamic range and the need for careful saturation handling. If an accumulator overflows during a convolution, the result wraps or clamps, producing silent inference corruption. Fixed-point analysis is therefore a required verification step before deployment.</p>
+
+<h2>Hardware-Aware Software Stacks: TFLite Micro, CMSIS-NN, and ONNX</h2>
+
+<p>Running quantized models efficiently requires software that understands the target instruction set. TensorFlow Lite Micro is a bare-metal inference engine designed for microcontrollers without an operating system. It avoids dynamic memory allocation, relies on static tensor arenas, and includes a kernel library optimized for common microcontroller architectures. For ARM-based devices, the ARM CMSIS-NN library provides hand-optimized kernels that exploit Cortex-M DSP extensions, such as SIMD instructions and saturating arithmetic, to reduce multiply-accumulate cycles and energy per inference.</p>
+
+<p>Operator support remains the integration bottleneck. A model converted from TensorFlow or PyTorch may use operations that have no optimized kernel on the target MCU. When the runtime falls back to a generic reference implementation, performance can drop by an order of magnitude. Exchange standards like ONNX attempt to improve portability across heterogeneous hardware, but the operator zoo on microcontrollers is still fragmented. A layer supported on a Cortex-M7 with a neural processing unit may be unsupported on a Cortex-M0+, forcing the engineer to either change the model architecture or implement a custom kernel in C or assembly.</p>
+
+<p>Benchmarking adds another layer of complexity. Suites like TinyMLPerf attempt to standardize inference measurements across devices, but results are sensitive to memory configuration, clock frequency, compiler optimization level, and whether the benchmark includes data pre-processing and post-processing. A published latency number for a keyword-spotting model may exclude the time spent converting raw PCM audio into a Mel-frequency cepstral coefficient vector, making cross-device comparison difficult without reading the fine print.</p>
+
+<h2>System Integration: Sensors, Power, and Always-On Inference</h2>
+
+<p>TinyML does not exist in isolation. In a real product, the microcontroller is connected to sensors through SPI, I2C, or I2S buses, and the inference pipeline must align with the sensor sampling rate. If an accelerometer produces data at 100 Hz, the inference engine has a 10 millisecond budget to acquire, pre-process, and classify each sample window. Missing that deadline means dropping data or buffering it in RAM, both of which consume power.</p>
+
+<p>Power management is particularly critical for always-on applications. A wake-word detector or vibration monitor may run inference continuously, drawing current from a coin cell or energy harvester. The system architecture often uses a tiered approach: a low-power sensor hub performs simple feature extraction or a tiny anomaly detection model, and only wakes a more powerful application processor when a threshold is crossed. This duty-cycling reduces average power from milliwatts to microwatts, extending battery life by orders of magnitude.</p>
+
+<p>Bus contention is an overlooked systems issue. While the CPU is executing a matrix multiplication kernel, the DMA controller may be moving ADC samples into a buffer, and the radio subsystem may be contending for the same system bus. On single-core microcontrollers without sophisticated bus arbitration, inference latency becomes jittery. Engineers must schedule inference during quiet periods or use double-buffered memory regions so the sensor can write to one half of the buffer while the CPU reads from the other.</p>
+
+<h3>Architectural Trade-offs in Edge ML Deployment</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Architecture</th>
+      <th>Memory Footprint</th>
+      <th>Inference Latency</th>
+      <th>Power Profile</th>
+      <th>Best Fit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Float32 model on Cortex-M0+</td>
+      <td>Large</td>
+      <td>High (software FP emulation)</td>
+      <td>Moderate</td>
+      <td>Prototyping only; not production</td>
+    </tr>
+    <tr>
+      <td>Int8 quantized model with CMSIS-NN on Cortex-M4</td>
+      <td>Small</td>
+      <td>Low</td>
+      <td>Low</td>
+      <td>Keyword spotting, anomaly detection</td>
+    </tr>
+    <tr>
+      <td>Int8 model on Cortex-M7 with DSP extensions</td>
+      <td>Small</td>
+      <td>Very low</td>
+      <td>Low to moderate</td>
+      <td>Audio classification, vibration analysis</td>
+    </tr>
+    <tr>
+      <td>Model on external NPU via SPI/I2C</td>
+      <td>Minimal on MCU</td>
+      <td>Variable (bus-bound)</td>
+      <td>Higher due to data movement</td>
+      <td>Complex vision or audio tasks offloaded</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Implementation Sketch: Quantized Inference on TensorFlow Lite Micro</h2>
+
+<pre><code>
+// Minimal TFLite Micro inference loop for a quantized model.
+// Target: ARM Cortex-M4 with CMSIS-NN kernels.
+// Memory model: static tensor arena; weights stored in Flash.
+
+#include "tensorflow/lite/micro/micro_interpreter.h"
+#include "tensorflow/lite/micro/all_ops_resolver.h"
+#include "tensorflow/lite/schema/schema_generated.h"
+
+// Static tensor arena sized to cover model activations + intermediate tensors.
+// Size must be calculated from the model's operator graph, not guessed.
+constexpr int kTensorArenaSize = 64 * 1024;
+uint8_t tensor_arena[kTensorArenaSize];
+
+// Load quantized model from Flash (compiled into binary array).
+extern const unsigned char g_model_data[];
+extern const int g_model_data_size;
+
+void RunInference(const int8_t* input_data, int8_t* output_data) {
+  // Map the model flatbuffer.
+  const tflite::Model* model = tflite::GetModel(g_model_data);
+  
+  // Use AllOpsResolver for prototyping; production builds should use
+  // a MicroOpResolver limited to the operators actually present in the model
+  // to reduce binary size.
+  tflite::AllOpsResolver resolver;
+  
+  // Build interpreter. The interpreter holds tensors but does not allocate
+  // from the heap; all tensor memory is carved from tensor_arena.
+  tflite::MicroInterpreter interpreter(
+      model, resolver, tensor_arena, kTensorArenaSize);
+  
+  // Allocate tensors within the static arena. Returns kTfLiteOk on success.
+  TfLiteStatus allocate_status = interpreter.AllocateTensors();
+  if (allocate_status != kTfLiteOk) {
+    // Handle error: arena too small or model incompatible.
+    return;
+  }
+  
+  // Obtain input and output tensor pointers.
+  TfLiteTensor* input = interpreter.input(0);
+  TfLiteTensor* output = interpreter.output(0);
+  
+  // Copy pre-processed sensor data into the input tensor.
+  // Input is quantized int8; ensure values are scaled to the tensor's
+  // quantization parameters (scale and zero point) before copying.
+  memcpy(input->data.int8, input_data, input->bytes);
+  
+  // Run inference. This is blocking and deterministic on bare metal.
+  TfLiteStatus invoke_status = interpreter.Invoke();
+  if (invoke_status != kTfLiteOk) {
+    // Handle inference failure (e.g., unsupported operator, arena overflow).
+    return;
+  }
+  
+  // Copy output. Post-processing (dequantization, thresholding, NMS)
+  // should happen here before any radio or actuator action.
+  memcpy(output_data, output->data.int8, output->bytes);
+}
+</code></pre>
+
+<h2>TinyML in Muskan Kumar's Lab and Ecosystem</h2>
+
+<p>The constraints described above shape the hardware and AI experiments documented in the lab. Projects that run inference on microcontrollers must balance model compression against sensor fidelity, and the build notes reflect real trade-offs in memory mapping, power profiling, and operator support rather than idealized notebook results. Visitors interested in the underlying hardware testbeds can explore the <a href="../lab.html">Hardware & AI Experiments in the Lab</a>, while the broader production systems and project direction are outlined in the <a href="../ecosystem.html">Production Systems & Projects Ecosystem</a> page.</p>
+
+<p>Beyond the engineering stack, TinyML fits into a larger narrative about how technical work is positioned and presented. The portfolio's identity pages discuss personal brand and positioning, and the home page walkthrough covers first impressions and core highlights. These pieces are connected by a single thread: embedded AI is only as useful as the systems thinking that surrounds it.</p>
+
+<h2>Engineering FAQ</h2>
+
+<h3>Why not just use a more powerful microcontroller?</h3>
+<p>Because power and cost constraints often forbid it. A Cortex-M7 or an application processor draws more current and costs more per unit. For battery-operated devices that must run for years on a small cell, the milliwatt savings from a Cortex-M4 or M0+ are decisive. The engineering task is to fit the smallest viable model onto the cheapest silicon that meets the latency budget, not to maximize compute headroom.</p>
+
+<h3>Does int8 quantization always preserve accuracy?</h3>
+<p>No. Quantization error accumulates across layers, and networks with wide dynamic ranges or sensitive attention mechanisms can degrade significantly. Quantization-aware training and per-tensor scaling help, but accuracy must be validated on the target hardware with the actual sensor data distribution, not just on a desktop workstation using a float32 reference.</p>
+
+<h3>What is the role of ONNX in TinyML?</h3>
+<p>ONNX provides an exchange format for porting models between frameworks, but microcontroller operator support is fragmented. A model exported to ONNX may still lack optimized kernels for a specific Cortex-M variant. ONNX is a packaging and interoperability layer, not a substitute for hardware-aware kernel optimization and memory planning.</p>
+
+<h2>Conclusion</h2>
+
+<p>Edge AI on microcontrollers is fundamentally a memory-constrained systems problem, not a machine learning problem. The difference between a working product and a failed prototype is whether the engineer accounted for SRAM limits, Flash access latency, bus contention, and quantization error before writing the first line of inference code. TinyML succeeds when model compression, hardware-aware runtimes, and sensor-system integration are treated as one co-design challenge. For builders working at the intersection of electrical engineering and AI, that is the practical frontier: running meaningful intelligence inside a few kilobytes of SRAM and a few milliwatts of power.</p>
+                    </div>
+
+                    <!-- Sources -->
+                    
+            <section class="article-sources" aria-label="Sources and References">
+                <h3>Sources &amp; References</h3>
+                <ol class="sources-list">
+                    <li><a href="https://arxiv.org/abs/2106.04008v2" target="_blank" rel="noopener noreferrer nofollow">Widening Access to Applied Machine Learning with TinyML - ArXiv</a> <span class="source-publisher">(ArXiv / Cornell University)</span></li>
+                    <li><a href="https://doi.org/10.1201/9781003785293-8" target="_blank" rel="noopener noreferrer nofollow">Using TinyML to Detect and Identify Images with Arduino Microcontrollers</a> <span class="source-publisher">(Chapman and Hall/CRC)</span></li>
+                    <li><a href="https://en.wikipedia.org/wiki/TinyML" target="_blank" rel="noopener noreferrer nofollow">TinyML - Wikipedia</a> <span class="source-publisher">(Wikipedia)</span></li>
+                </ol>
+            </section>
+
+                    <!-- Related articles -->
+                    
+            <section class="article-related" aria-label="Related Reading">
+                <h3>Related Reading</h3>
+                <div class="related-grid">
+                    
+                    <a href="../blogs/home-page-walkthrough.html" class="related-card">
+                        <span class="related-card-kicker">Career</span>
+                        <span class="related-card-title">Home Page Walkthrough: First Impression and Core Highlights</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../blogs/identity-page-notes.html" class="related-card">
+                        <span class="related-card-kicker">Career</span>
+                        <span class="related-card-title">Identity Page Notes: Personal Brand and Positioning</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../blogs/ecosystem-page-review.html" class="related-card">
+                        <span class="related-card-kicker">Software</span>
+                        <span class="related-card-title">Ecosystem Page Review: Projects and Product Direction</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../lab.html" class="related-card">
+                        <span class="related-card-kicker">Portfolio</span>
+                        <span class="related-card-title">Hardware &amp; AI Experiments in the Lab</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../ecosystem.html" class="related-card">
+                        <span class="related-card-kicker">Portfolio</span>
+                        <span class="related-card-title">Production Systems &amp; Projects Ecosystem</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+            </section>
+
+                    <!-- Tags -->
+                    <div class="article-tags-row" aria-label="Article tags">
+                        <span class="chip article-tag-chip">TinyML</span>
+                <span class="chip article-tag-chip">microcontrollers</span>
+                <span class="chip article-tag-chip">edge AI</span>
+                <span class="chip article-tag-chip">Cortex-M</span>
+                <span class="chip article-tag-chip">TensorFlow Lite Micro</span>
+                <span class="chip article-tag-chip">CMSIS-NN</span>
+                <span class="chip article-tag-chip">model quantization</span>
+                    </div>
+
+                    <!-- Author Bio Card -->
+                    <aside class="article-author-card" aria-label="About the author">
+                        <div class="author-avatar" aria-hidden="true">MK</div>
+                        <div class="author-details">
+                            <div class="author-name-row">
+                                <strong>Muskan Kumar</strong>
+                                <span class="author-role">ECE Engineer &amp; Builder</span>
+                            </div>
+                            <p>Writing about embedded systems, edge AI, electronics engineering, and full-stack architecture.</p>
+                        </div>
+                    </aside>
+
+                    <!-- Back link -->
+                    <div class="article-back-row">
+                        <a href="../blog.html" class="btn btn-secondary">
+                            <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+                            Back to Blog
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Desktop Sticky Table of Contents -->
+                <aside class="article-toc-sidebar" id="toc-sidebar" aria-label="Table of contents" hidden>
+                    <div class="toc-card">
+                        <h2 class="toc-heading">On this page</h2>
+                        <nav aria-label="Section navigation">
+                            <ul class="toc-list" id="toc-list-desktop"></ul>
+                        </nav>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <a href="../index.html" class="footer-logo">MK</a>
+                    <p>Full Stack Developer, AI/ML Engineer &amp; Founder of Enquebet. Building products that scale and ideas that matter.</p>
+                    <div class="footer-social-icons">
+                        <a href="https://github.com/muskan-kumar-ece" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="GitHub"><i data-lucide="github" style="width:18px;height:18px;"></i></a>
+                        <a href="https://www.linkedin.com/in/muskan-kumar-ece/" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="LinkedIn"><i data-lucide="linkedin" style="width:18px;height:18px;"></i></a>
+                        <a href="https://x.com/muskankumar7842" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="X / Twitter"><i data-lucide="twitter" style="width:18px;height:18px;"></i></a>
+                        <a href="https://www.instagram.com/muskan_kumar._" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="Instagram"><i data-lucide="instagram" style="width:18px;height:18px;"></i></a>
+                        <a href="https://www.youtube.com/@circuitguruji" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="YouTube"><i data-lucide="youtube" style="width:18px;height:18px;"></i></a>
+                        <a href="mailto:muskankumar7842@gmail.com" class="footer-social-icon" aria-label="Email"><i data-lucide="mail" style="width:18px;height:18px;"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h5>Navigate</h5>
+                    <ul class="footer-links">
+                        <li><a href="../index.html">Home</a></li>
+                        <li><a href="../identity.html">Identity</a></li>
+                        <li><a href="../ecosystem.html">Ecosystem</a></li>
+                        <li><a href="../proof.html">Proof</a></li>
+                        <li><a href="../timeline.html">Timeline</a></li>
+                        <li><a href="../lab.html">Lab</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>More</h5>
+                    <ul class="footer-links">
+                        <li><a href="../blog.html">Blog</a></li>
+                        <li><a href="../gallery.html">Gallery</a></li>
+                        <li><a href="../connect.html">Connect</a></li>
+                        <li><a href="../assets/Muskan_Kumar_Resume.pdf" download>Resume</a></li>
+                        <li><a href="https://scholar.google.com/citations?hl=en&user=sYrv0GcAAAAJ" target="_blank" rel="noopener noreferrer">Research</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Contact</h5>
+                    <a href="mailto:muskankumar7842@gmail.com" class="footer-contact-item"><i data-lucide="mail" style="width:16px;height:16px;"></i>muskankumar7842@gmail.com</a>
+                    <a href="https://github.com/muskan-kumar-ece" target="_blank" rel="noopener noreferrer" class="footer-contact-item"><i data-lucide="github" style="width:16px;height:16px;"></i>muskan-kumar-ece</a>
+                    <a href="https://www.linkedin.com/in/muskan-kumar-ece/" target="_blank" rel="noopener noreferrer" class="footer-contact-item"><i data-lucide="linkedin" style="width:16px;height:16px;"></i>muskan-kumar-ece</a>
+                    <a href="https://enquebet.com" target="_blank" rel="noopener noreferrer" class="footer-contact-item"><i data-lucide="globe" style="width:16px;height:16px;"></i>enquebet.com</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copyright">&copy; 2026 <span>Muskan Kumar</span>. All rights reserved. Built with passion &amp; code.</p>
+                <ul class="footer-bottom-links">
+                    <li><a href="../sitemap.xml">Sitemap</a></li>
+                    <li><a href="../robots.txt">Robots</a></li>
+                </ul>
+                <button class="back-to-top" aria-label="Back to top"><i data-lucide="arrow-up" style="width:18px;height:18px;"></i></button>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/particles.js"></script>
+    <script src="../js/cursor.js"></script>
+    <script src="../js/effects.js"></script>
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <script>
+      (function initArticleReader() {
+        const body = document.getElementById('article-body');
+        if (!body) return;
+
+        // 1. Wrap tables in horizontal scroll containers for mobile safety
+        body.querySelectorAll('table').forEach(table => {
+          if (table.parentElement?.classList.contains('table-scroll-wrap')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'table-scroll-wrap';
+          table.parentNode.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
+
+        // 2. Enhance <pre><code> blocks with header + working Copy button
+        body.querySelectorAll('pre').forEach(pre => {
+          if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+          const codeEl = pre.querySelector('code');
+          const langMatch = (codeEl?.className || '').match(/language-([a-z0-9]+)/i);
+          const label = langMatch ? langMatch[1].toUpperCase() : 'CODE';
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'code-block-wrapper';
+
+          const header = document.createElement('div');
+          header.className = 'code-block-header';
+          header.innerHTML = `<span class="code-lang">${label}</span><button type="button" class="code-copy-btn" aria-label="Copy code snippet">Copy</button>`;
+
+          const copyBtn = header.querySelector('.code-copy-btn');
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText((codeEl || pre).textContent || '');
+              copyBtn.textContent = 'Copied';
+              copyBtn.classList.add('copied');
+              setTimeout(() => {
+                copyBtn.textContent = 'Copy';
+                copyBtn.classList.remove('copied');
+              }, 1800);
+            } catch (_) {}
+          });
+
+          pre.parentNode.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
+        });
+
+        // 3. Build Sticky Desktop TOC + Mobile Collapsible TOC from H2 headings
+        const headings = [...body.querySelectorAll('h2')];
+        const desktopSidebar = document.getElementById('toc-sidebar');
+        const desktopList = document.getElementById('toc-list-desktop');
+        const mobileToc = document.getElementById('toc-mobile');
+        const mobileList = document.getElementById('toc-list-mobile');
+
+        if (headings.length >= 2 && desktopList && mobileList) {
+          headings.forEach((h, idx) => {
+            if (!h.id) {
+              const slug = h.textContent.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
+              h.id = slug || `section-${idx + 1}`;
+            }
+            const itemHtml = `<li><a href="#${h.id}" class="toc-link">${h.textContent.trim()}</a></li>`;
+            desktopList.insertAdjacentHTML('beforeend', itemHtml);
+            mobileList.insertAdjacentHTML('beforeend', itemHtml);
+          });
+
+          desktopSidebar?.removeAttribute('hidden');
+          mobileToc?.removeAttribute('hidden');
+
+          const tocLinks = [...desktopList.querySelectorAll('.toc-link')];
+          const setActive = (id) => {
+            tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+          };
+
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) setActive(entry.target.id);
+            });
+          }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+          headings.forEach(h => io.observe(h));
+        }
+
+        // 4. Share / Copy Article Link button
+        const shareBtn = document.getElementById('copy-article-link');
+        shareBtn?.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            const label = shareBtn.querySelector('span');
+            if (label) label.textContent = 'Copied';
+            setTimeout(() => { if (label) label.textContent = 'Copy link'; }, 1800);
+          } catch (_) {}
+        });
+
+        // 5. Reading Progress Indicator (throttled via requestAnimationFrame)
+        const progressEl = document.getElementById('reading-progress');
+        if (progressEl) {
+          let ticking = false;
+          const updateProgress = () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+            progressEl.style.transform = `scaleX(${ratio})`;
+            ticking = false;
+          };
+          window.addEventListener('scroll', () => {
+            if (!ticking) {
+              requestAnimationFrame(updateProgress);
+              ticking = true;
+            }
+          }, { passive: true });
+          updateProgress();
+        }
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      })();
+    </script>
+</body>
+</html>
