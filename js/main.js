@@ -165,17 +165,19 @@ function initCommandPalette() {
 
   if (!palette) return;
 
+  const basePrefix = window.location.pathname.includes('/blogs/') ? '../' : '';
+
   const commands = [
-    { title: 'Home', url: 'index.html', icon: '🏠' },
-    { title: 'Identity', url: 'identity.html', icon: '👤' },
-    { title: 'Ecosystem', url: 'ecosystem.html', icon: '🚀' },
-    { title: 'Proof', url: 'proof.html', icon: '🏆' },
-    { title: 'Timeline', url: 'timeline.html', icon: '📅' },
-    { title: 'Lab', url: 'lab.html', icon: '🧪' },
-    { title: 'Blog', url: 'blog.html', icon: '📝' },
-    { title: 'Connect', url: 'connect.html', icon: '🔗' },
-    { title: 'Contact', url: 'contact.html', icon: '📬' },
-    { title: 'Toggle Theme', action: 'toggleTheme', icon: '🌓' }
+    { title: 'Home', url: `${basePrefix}index.html`, icon: 'H' },
+    { title: 'Identity', url: `${basePrefix}identity.html`, icon: 'I' },
+    { title: 'Ecosystem', url: `${basePrefix}ecosystem.html`, icon: 'E' },
+    { title: 'Proof', url: `${basePrefix}proof.html`, icon: 'P' },
+    { title: 'Timeline', url: `${basePrefix}timeline.html`, icon: 'T' },
+    { title: 'Lab', url: `${basePrefix}lab.html`, icon: 'L' },
+    { title: 'Blog', url: `${basePrefix}blog.html`, icon: 'B' },
+    { title: 'Gallery', url: `${basePrefix}gallery.html`, icon: 'G' },
+    { title: 'Connect', url: `${basePrefix}connect.html`, icon: 'C' },
+    { title: 'Toggle Theme', action: 'toggleTheme', icon: '~' }
   ];
 
   // Open command palette with Ctrl+K

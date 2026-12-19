@@ -1,0 +1,40 @@
+{
+  "site": {
+    "domain": "https://muskankumar.in",
+    "blogIndexPath": "blog.html",
+    "blogsDataPath": "blogs.json",
+    "articlesDir": "blogs",
+    "sitemapPath": "sitemap.xml",
+    "author": "Muskan Kumar"
+  },
+  "ai": {
+    "models": [
+      "gemini-3.6-flash",
+      "gemini-3.5-flash-lite"
+    ],
+    "requestTimeoutMs": 45000
+  },
+  "generation": {
+    "blogsPerRun": 1,
+    "maxResearchTopics": 10,
+    "maxRetries": 2,
+    "maxRevisions": 1,
+    "mode": "review",
+    "targetWordCountMin": 1200,
+    "targetWordCountMax": 2400,
+    "qualityThreshold": 85,
+    "polishThreshold": 95
+  },
+  "contentMix": {
+    "evergreen": 0.40,
+    "currentTechnology": 0.30,
+    "practicalTutorials": 0.20,
+    "careerProjects": 0.10
+  },
+  "publishing": {
+    "modes": ["draft", "review", "publish"],
+    "autoPublishThreshold": 90,
+    "saveForReviewThreshold": 80,
+    "rejectThreshold": 79
+  }
+}

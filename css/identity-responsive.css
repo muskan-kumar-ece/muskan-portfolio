@@ -26,6 +26,8 @@
 .identity-profile-image-wrapper {
     position: relative;
     display: inline-block;
+    /* Contain the portrait-glow pseudo-absolute child */
+    isolation: isolate;
 }
 
 .identity-profile-image {
@@ -189,6 +191,4 @@ body {
     overflow-x: hidden;
 }
 
-.container {
-    overflow-x: hidden;
-}
+/* Do NOT set overflow on .container — it clips fixed/sticky navbar */

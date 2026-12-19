@@ -21,6 +21,14 @@ function initScrollReveal() {
     });
 
     revealElements.forEach(el => observer.observe(el));
+
+    // Trigger already-visible elements immediately (e.g. above-the-fold on load)
+    revealElements.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight) {
+            el.classList.add('active');
+        }
+    });
 }
 
 // ============================================

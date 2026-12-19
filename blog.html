@@ -5,11 +5,11 @@
     <!-- Primary Meta Tags -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blog | Muskan Kumar | Tech Articles, Tutorials & Insights</title>
+    <title>Blog | Muskan Kumar | Tech Articles, Tutorials &amp; Insights</title>
     <meta name="description"
-        content="Read Muskan Kumar's blog on Full Stack Development, AI/ML, Startups, and Tech Entrepreneurship. Expert insights, tutorials, and industry knowledge.">
+        content="Read Muskan Kumar's blog on Full Stack Development, AI/ML, Embedded Systems, Electronics, and Startups. Deep technical guides and engineering notes.">
     <meta name="keywords"
-        content="Muskan Kumar blog, Developer blog, Tech articles, Full Stack tutorials, AI ML blog, Startup blog, Tech insights">
+        content="Muskan Kumar blog, Developer blog, Embedded Systems blog, AI ML blog, TinyML, Electronics tutorials, Full Stack blog">
     <meta name="author" content="Muskan Kumar">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://muskankumar.in/blog.html">
@@ -17,9 +17,9 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="blog">
     <meta property="og:url" content="https://muskankumar.in/blog.html">
-    <meta property="og:title" content="Blog | Muskan Kumar | Tech Articles & Insights">
+    <meta property="og:title" content="Blog | Muskan Kumar | Tech Articles &amp; Insights">
     <meta property="og:description"
-        content="Expert insights on Full Stack Development, AI/ML, and Tech Entrepreneurship.">
+        content="Technical deep dives on Embedded Systems, Edge AI, Full Stack Development, and Startup Engineering.">
     <meta property="og:image" content="https://muskankumar.in/assets/images/og-blog.jpg">
     <meta property="og:site_name" content="Muskan Kumar Portfolio">
 
@@ -28,7 +28,7 @@
     <meta name="twitter:url" content="https://muskankumar.in/blog.html">
     <meta name="twitter:title" content="Blog | Muskan Kumar">
     <meta name="twitter:description"
-        content="Tech articles, tutorials, and insights on Full Stack, AI/ML, and Entrepreneurship.">
+        content="Technical deep dives on Embedded Systems, Edge AI, Full Stack Development, and Startup Engineering.">
     <meta name="twitter:creator" content="@muskankumar7842">
 
     <!-- Schema.org JSON-LD for Blog -->
@@ -37,7 +37,7 @@
       "@context": "https://schema.org",
       "@type": "Blog",
       "name": "Muskan Kumar's Blog",
-      "description": "Tech articles and insights on Full Stack Development, AI/ML, and Entrepreneurship",
+      "description": "Technical deep dives on Embedded Systems, Edge AI, Full Stack Development, and Startup Engineering",
       "author": {
         "@type": "Person",
         "name": "Muskan Kumar"
@@ -51,7 +51,6 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
 
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/components.css">
@@ -60,43 +59,214 @@
     <link rel="stylesheet" href="css/blog-proof-responsive.css">
 
     <style>
+        .blog-hero {
+            padding-top: 136px;
+            padding-bottom: var(--space-xl);
+        }
+
+        .blog-hero-subtitle {
+            font-size: var(--text-lg);
+            color: var(--text-secondary);
+            max-width: 580px;
+            margin: var(--space-md) auto 0;
+            line-height: 1.7;
+        }
+
+        .blog-toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+            margin-bottom: var(--space-2xl);
+            padding: var(--space-lg);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+        }
+
+        .blog-toolbar-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+        }
+
+        .blog-search-box {
+            position: relative;
+            flex: 1 1 280px;
+            max-width: 440px;
+        }
+
+        .blog-search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+            display: flex;
+        }
+
+        .blog-search-input {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 38px 10px 42px;
+            font-family: var(--font-primary);
+            font-size: var(--text-sm);
+            color: var(--text-primary);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-lg);
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .blog-search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .blog-search-input::-webkit-search-cancel-button {
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .blog-search-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.14);
+        }
+
+        .blog-search-clear {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 28px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: var(--radius-md);
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .blog-search-clear.visible {
+            display: inline-flex;
+        }
+
+        .blog-search-clear:hover {
+            color: var(--text-primary);
+            background: var(--border-subtle);
+        }
+
+        .blog-count {
+            font-size: var(--text-xs);
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+        }
+
+        .blog-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-xs);
+        }
+
+        .filter-pill {
+            min-height: 36px;
+            padding: 6px 14px;
+            font-family: var(--font-primary);
+            font-size: var(--text-xs);
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .filter-pill:hover {
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .filter-pill[aria-pressed="true"] {
+            background: var(--accent-primary);
+            color: #ffffff;
+            border-color: var(--accent-primary);
+        }
+
         .blog-card {
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-xl);
             overflow: hidden;
-            transition: all var(--transition-base);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            text-decoration: none;
+            color: inherit;
+            transition: transform var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
         }
 
         .blog-card:hover {
             transform: translateY(-4px);
-            border-color: var(--border-default);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            border-color: var(--accent-primary);
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
         }
 
-        .blog-card-image {
-            height: 200px;
-            background-size: cover;
-            background-position: center;
+        .blog-card--featured {
+            grid-column: 1 / -1;
+            border-color: rgba(79, 140, 255, 0.28);
+            background: linear-gradient(135deg, var(--bg-surface) 0%, rgba(79, 140, 255, 0.05) 100%);
         }
 
         .blog-card-content {
             padding: var(--space-xl);
+            display: flex;
+            flex-direction: column;
+            flex: 1;
         }
 
         .blog-card-meta {
             display: flex;
             align-items: center;
-            gap: var(--space-md);
-            font-size: var(--text-sm);
+            gap: var(--space-sm);
+            flex-wrap: wrap;
+            font-size: var(--text-xs);
             color: var(--text-muted);
             margin-bottom: var(--space-md);
         }
 
+        .blog-category-badge {
+            background: rgba(79, 140, 255, 0.14);
+            color: var(--accent-primary);
+            border: 1px solid rgba(79, 140, 255, 0.22);
+            padding: 3px 10px;
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            font-weight: 600;
+        }
+
+        .blog-featured-label {
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+            color: var(--accent-highlight);
+            margin-left: auto;
+        }
+
         .blog-card-title {
             font-size: var(--text-xl);
+            line-height: 1.3;
+            color: var(--text-primary);
             margin-bottom: var(--space-sm);
             transition: color var(--transition-fast);
+        }
+
+        .blog-card--featured .blog-card-title {
+            font-size: var(--text-2xl);
         }
 
         .blog-card:hover .blog-card-title {
@@ -104,16 +274,95 @@
         }
 
         .blog-card-excerpt {
-            font-size: var(--text-base);
+            font-size: var(--text-sm);
             color: var(--text-secondary);
-            line-height: 1.6;
+            line-height: 1.65;
             margin-bottom: var(--space-lg);
+            flex: 1;
+        }
+
+        .blog-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+            padding-top: var(--space-md);
+            border-top: 1px solid var(--border-subtle);
+            margin-top: auto;
         }
 
         .blog-card-tags {
             display: flex;
             flex-wrap: wrap;
-            gap: var(--space-sm);
+            gap: 6px;
+        }
+
+        .blog-card-tags .chip {
+            font-size: var(--text-xs);
+            padding: 3px 10px;
+        }
+
+        .blog-card-read {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: var(--text-xs);
+            font-weight: 600;
+            color: var(--accent-primary);
+            white-space: nowrap;
+        }
+
+        .blog-card-read-arrow {
+            transition: transform var(--transition-fast);
+        }
+
+        .blog-card:hover .blog-card-read-arrow {
+            transform: translateX(4px);
+        }
+
+        .blog-empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: var(--space-3xl) var(--space-xl);
+            background: var(--bg-surface);
+            border: 1px dashed var(--border-default);
+            border-radius: var(--radius-xl);
+        }
+
+        .blog-empty-state p {
+            color: var(--text-secondary);
+            margin-bottom: var(--space-lg);
+        }
+
+        /* Skeleton Loading Cards */
+        .skeleton-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            min-height: 230px;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .skeleton-line {
+            border-radius: var(--radius-sm);
+            background: linear-gradient(90deg, var(--bg-elevated) 25%, rgba(79, 140, 255, 0.08) 50%, var(--bg-elevated) 75%);
+            background-size: 200% 100%;
+            animation: skeleton-shimmer 1.5s infinite linear;
+        }
+
+        @keyframes skeleton-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .skeleton-line {
+                animation: none;
+            }
         }
     </style>
 </head>
@@ -144,6 +393,7 @@
                 <li><a href="timeline.html" class="navbar-link">Timeline</a></li>
                 <li><a href="lab.html" class="navbar-link">Lab</a></li>
                 <li><a href="blog.html" class="navbar-link active">Blog</a></li>
+                <li><a href="gallery.html" class="navbar-link">Gallery</a></li>
                 <li><a href="connect.html" class="navbar-link">Connect</a></li>
             </ul>
             <div class="navbar-actions">
@@ -161,69 +411,161 @@
     </div>
 
     <!-- Hero -->
-    <section class="section" style="padding-top: 150px;">
+    <section class="section blog-hero">
         <div class="container text-center">
             <h1 class="reveal">The <span class="gradient-text">Blog</span></h1>
-            <p class="reveal"
-                style="font-size: var(--text-lg); color: var(--text-secondary); max-width: 600px; margin: var(--space-lg) auto var(--space-2xl);">
-                Technical deep-dives, startup insights, and thoughts on building the future.
+            <p class="reveal blog-hero-subtitle">
+                Engineering deep dives across embedded systems, edge AI, semiconductors, and software architecture.
             </p>
         </div>
     </section>
 
-    <!-- Blog Grid -->
+    <!-- Blog Filter Toolbar & Grid -->
     <section class="section" style="padding-top: 0;">
         <div class="container">
-            <div
-    id="blogs-container"
-    class="grid grid-cols-3 gap-lg">
+            <div class="blog-toolbar" aria-label="Filter articles">
+                <div class="blog-toolbar-top">
+                    <div class="blog-search-box">
+                        <label for="blog-search" class="sr-only">Search articles by title, tag, or topic</label>
+                        <span class="blog-search-icon" aria-hidden="true">
+                            <i data-lucide="search" style="width: 16px; height: 16px;"></i>
+                        </span>
+                        <input type="search" id="blog-search" class="blog-search-input"
+                            placeholder="Search articles, topics, or tags...">
+                        <button type="button" id="blog-search-clear" class="blog-search-clear" aria-label="Clear search">
+                            <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+                        </button>
+                    </div>
+                    <span class="blog-count" id="blog-count">Loading articles...</span>
+                </div>
+                <div class="blog-filters" id="blog-category-filters" role="group" aria-label="Filter by category">
+                    <button type="button" class="filter-pill" data-category="all" aria-pressed="true">All</button>
+                </div>
             </div>
 
-            <!-- Load More -->
-            <div class="text-center" style="margin-top: var(--space-3xl);">
-                <button class="btn btn-secondary reveal">
-                    Load More Articles
+            <div id="blogs-container" class="grid grid-cols-3 gap-lg">
+                <div class="skeleton-card" aria-hidden="true">
+                    <div class="skeleton-line" style="height: 18px; width: 45%;"></div>
+                    <div class="skeleton-line" style="height: 24px; width: 85%;"></div>
+                    <div class="skeleton-line" style="height: 54px; width: 100%;"></div>
+                    <div class="skeleton-line" style="height: 20px; width: 60%; margin-top: auto;"></div>
+                </div>
+                <div class="skeleton-card" aria-hidden="true">
+                    <div class="skeleton-line" style="height: 18px; width: 40%;"></div>
+                    <div class="skeleton-line" style="height: 24px; width: 80%;"></div>
+                    <div class="skeleton-line" style="height: 54px; width: 100%;"></div>
+                    <div class="skeleton-line" style="height: 20px; width: 55%; margin-top: auto;"></div>
+                </div>
+                <div class="skeleton-card" aria-hidden="true">
+                    <div class="skeleton-line" style="height: 18px; width: 50%;"></div>
+                    <div class="skeleton-line" style="height: 24px; width: 75%;"></div>
+                    <div class="skeleton-line" style="height: 54px; width: 100%;"></div>
+                    <div class="skeleton-line" style="height: 20px; width: 65%; margin-top: auto;"></div>
+                </div>
+            </div>
+
+            <!-- Load More (only visible when more articles exist) -->
+            <div class="text-center" id="load-more-container" style="margin-top: var(--space-3xl);" hidden>
+                <button type="button" id="load-more-btn" class="btn btn-secondary">
+                    <span>Load More Articles</span>
                     <i data-lucide="chevron-down" style="width: 18px; height: 18px;"></i>
                 </button>
             </div>
         </div>
     </section>
 
-    <!-- Newsletter -->
-    
-
     <!-- Footer -->
     <footer class="footer">
-        <div class="container footer-container">
-            <p class="footer-copyright">
-                © 2024 Muskan Kumar. All rights reserved.
-            </p>
+        <div class="container">
+            <div class="footer-top">
 
-            <div class="footer-socials">
-                <a href="https://github.com/muskan-kumar-ece" target="_blank" class="footer-social-link"
-                    aria-label="GitHub">
-                    <i data-lucide="github" style="width: 20px; height: 20px;"></i>
-                </a>
-                <a href="https://www.linkedin.com/in/muskan-kumar-ece/" target="_blank" class="footer-social-link"
-                    aria-label="LinkedIn">
-                    <i data-lucide="linkedin" style="width: 20px; height: 20px;"></i>
-                </a>
-                <a href="https://x.com/muskankumar7842" target="_blank" class="footer-social-link" aria-label="Twitter">
-                    <i data-lucide="twitter" style="width: 20px; height: 20px;"></i>
-                </a>
-                <a href="https://www.instagram.com/muskan_kumar._" target="_blank" class="footer-social-link"
-                    aria-label="Instagram">
-                    <i data-lucide="instagram" style="width: 20px; height: 20px;"></i>
-                </a>
-                <a href="https://www.youtube.com/@circuitguruji" target="_blank" class="footer-social-link"
-                    aria-label="YouTube">
-                    <i data-lucide="youtube" style="width: 20px; height: 20px;"></i>
-                </a>
+                <!-- Brand Col -->
+                <div class="footer-brand">
+                    <a href="index.html" class="footer-logo">MK</a>
+                    <p>Full Stack Developer, AI/ML Engineer &amp; Founder of Enquebet. Building products that scale and ideas that matter.</p>
+                    <div class="footer-social-icons">
+                        <a href="https://github.com/muskan-kumar-ece" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="GitHub">
+                            <i data-lucide="github" style="width:18px;height:18px;"></i>
+                        </a>
+                        <a href="https://www.linkedin.com/in/muskan-kumar-ece/" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="LinkedIn">
+                            <i data-lucide="linkedin" style="width:18px;height:18px;"></i>
+                        </a>
+                        <a href="https://x.com/muskankumar7842" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="X / Twitter">
+                            <i data-lucide="twitter" style="width:18px;height:18px;"></i>
+                        </a>
+                        <a href="https://www.instagram.com/muskan_kumar._" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="Instagram">
+                            <i data-lucide="instagram" style="width:18px;height:18px;"></i>
+                        </a>
+                        <a href="https://www.youtube.com/@circuitguruji" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="YouTube">
+                            <i data-lucide="youtube" style="width:18px;height:18px;"></i>
+                        </a>
+                        <a href="mailto:muskankumar7842@gmail.com" class="footer-social-icon" aria-label="Email">
+                            <i data-lucide="mail" style="width:18px;height:18px;"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Navigation Col -->
+                <div class="footer-col">
+                    <h5>Navigate</h5>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="identity.html">Identity</a></li>
+                        <li><a href="ecosystem.html">Ecosystem</a></li>
+                        <li><a href="proof.html">Proof</a></li>
+                        <li><a href="timeline.html">Timeline</a></li>
+                        <li><a href="lab.html">Lab</a></li>
+                    </ul>
+                </div>
+
+                <!-- More Col -->
+                <div class="footer-col">
+                    <h5>More</h5>
+                    <ul class="footer-links">
+                        <li><a href="blog.html">Blog</a></li>
+                        <li><a href="gallery.html">Gallery</a></li>
+                        <li><a href="connect.html">Connect</a></li>
+                        <li><a href="assets/Muskan_Kumar_Resume.pdf" download>Resume</a></li>
+                        <li><a href="https://scholar.google.com/citations?hl=en&user=sYrv0GcAAAAJ" target="_blank" rel="noopener noreferrer">Research</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Col -->
+                <div class="footer-col">
+                    <h5>Contact</h5>
+                    <a href="mailto:muskankumar7842@gmail.com" class="footer-contact-item">
+                        <i data-lucide="mail" style="width:16px;height:16px;"></i>
+                        muskankumar7842@gmail.com
+                    </a>
+                    <a href="https://github.com/muskan-kumar-ece" target="_blank" rel="noopener noreferrer" class="footer-contact-item">
+                        <i data-lucide="github" style="width:16px;height:16px;"></i>
+                        muskan-kumar-ece
+                    </a>
+                    <a href="https://www.linkedin.com/in/muskan-kumar-ece/" target="_blank" rel="noopener noreferrer" class="footer-contact-item">
+                        <i data-lucide="linkedin" style="width:16px;height:16px;"></i>
+                        muskan-kumar-ece
+                    </a>
+                    <a href="https://enquebet.com" target="_blank" rel="noopener noreferrer" class="footer-contact-item">
+                        <i data-lucide="globe" style="width:16px;height:16px;"></i>
+                        enquebet.com
+                    </a>
+                </div>
+
             </div>
 
-            <button class="back-to-top" aria-label="Back to top">
-                <i data-lucide="arrow-up" style="width: 20px; height: 20px;"></i>
-            </button>
+            <!-- Footer Bottom -->
+            <div class="footer-bottom">
+                <p class="footer-copyright">
+                    &copy; 2026 <span>Muskan Kumar</span>. All rights reserved. Built with passion &amp; code.
+                </p>
+                <ul class="footer-bottom-links">
+                    <li><a href="sitemap.xml">Sitemap</a></li>
+                    <li><a href="robots.txt">Robots</a></li>
+                </ul>
+                <button class="back-to-top" aria-label="Back to top">
+                    <i data-lucide="arrow-up" style="width:18px;height:18px;"></i>
+                </button>
+            </div>
         </div>
     </footer>
 
@@ -231,46 +573,192 @@
     <script src="js/particles.js"></script>
     <script src="js/cursor.js"></script>
     <script src="js/effects.js"></script>
-    <script>lucide.createIcons();</script>
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+
     <script>
-fetch('blogs.json')
-  .then(response => response.json())
-  .then(blogs => {
-    const container = document.getElementById('blogs-container');
+      (function initBlogIndex() {
+        const PAGE_SIZE = 9;
+        let allBlogs = [];
+        let activeCategory = 'all';
+        let searchQuery = '';
+        let visibleCount = PAGE_SIZE;
 
-    blogs.forEach(blog => {
-      container.innerHTML += `
-        <a
-          href="${blog.url}"
-          class="blog-card"
-          style="text-decoration: none; color: inherit; display: block;"
-        >
-          <div class="blog-card-content">
+        const container = document.getElementById('blogs-container');
+        const filtersEl = document.getElementById('blog-category-filters');
+        const searchInput = document.getElementById('blog-search');
+        const clearBtn = document.getElementById('blog-search-clear');
+        const countEl = document.getElementById('blog-count');
+        const loadMoreWrap = document.getElementById('load-more-container');
+        const loadMoreBtn = document.getElementById('load-more-btn');
 
-            <div class="blog-card-meta">
-              <span>${blog.date}</span>
-              <span>•</span>
-              <span>${blog.readTime}</span>
-            </div>
+        function escapeHtml(str) {
+          return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
 
-            <h3 class="blog-card-title">
-              ${blog.title}
-            </h3>
+        function normalizeUrl(raw) {
+          return String(raw || '').trim().replace(/^\/+/, '');
+        }
 
-            <p class="blog-card-excerpt">
-              ${blog.description}
-            </p>
+        function renderCategoryPills(blogs) {
+          const categories = [...new Set(blogs.map(b => b.category || 'Article').filter(Boolean))].sort();
+          filtersEl.innerHTML = `<button type="button" class="filter-pill" data-category="all" aria-pressed="${activeCategory === 'all'}">All</button>` +
+            categories.map(cat =>
+              `<button type="button" class="filter-pill" data-category="${escapeHtml(cat)}" aria-pressed="${activeCategory === cat}">${escapeHtml(cat)}</button>`
+            ).join('');
 
-          </div>
-        </a>
-      `;
-    });
-  })
-  .catch(error => {
-    console.error('Error loading blogs:', error);
-  });
-</script>
+          filtersEl.querySelectorAll('.filter-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+              activeCategory = btn.dataset.category;
+              visibleCount = PAGE_SIZE;
+              filtersEl.querySelectorAll('.filter-pill').forEach(p =>
+                p.setAttribute('aria-pressed', String(p.dataset.category === activeCategory))
+              );
+              renderGrid();
+            });
+          });
+        }
+
+        function getFilteredBlogs() {
+          const q = searchQuery.trim().toLowerCase();
+          return allBlogs.filter(blog => {
+            if (blog.status && blog.status !== 'published') return false;
+            const cat = blog.category || 'Article';
+            if (activeCategory !== 'all' && cat !== activeCategory) return false;
+            if (!q) return true;
+            const haystack = [
+              blog.title || '',
+              blog.description || '',
+              cat,
+              ...(blog.tags || [])
+            ].join(' ').toLowerCase();
+            return haystack.includes(q);
+          });
+        }
+
+        function renderGrid() {
+          const filtered = getFilteredBlogs();
+          const publishedTotal = allBlogs.filter(b => !b.status || b.status === 'published').length;
+
+          if (publishedTotal === 0) {
+            countEl.textContent = '0 articles';
+            container.innerHTML = '<div class="blog-empty-state"><p>No articles published yet. Check back soon!</p></div>';
+            loadMoreWrap.hidden = true;
+            return;
+          }
+
+          if (filtered.length === 0) {
+            countEl.textContent = `0 of ${publishedTotal} articles`;
+            container.innerHTML = `
+              <div class="blog-empty-state">
+                <p>No articles match your current filter or search.</p>
+                <button type="button" class="btn btn-secondary" id="reset-blog-filters">Reset Filters</button>
+              </div>`;
+            loadMoreWrap.hidden = true;
+            document.getElementById('reset-blog-filters')?.addEventListener('click', () => {
+              activeCategory = 'all';
+              searchQuery = '';
+              if (searchInput) searchInput.value = '';
+              clearBtn?.classList.remove('visible');
+              renderCategoryPills(allBlogs);
+              renderGrid();
+            });
+            return;
+          }
+
+          const slice = filtered.slice(0, visibleCount);
+          const showFeaturedLayout = activeCategory === 'all' && !searchQuery.trim() && (filtered.length >= 3 || slice[0]?.featured);
+
+          countEl.textContent = filtered.length === 1 ? '1 article' : `${slice.length} of ${filtered.length} articles`;
+
+          container.innerHTML = slice.map((blog, idx) => {
+            const isFeatured = showFeaturedLayout && idx === 0;
+            const href = escapeHtml(normalizeUrl(blog.url || blog.articleUrl));
+            const category = escapeHtml(blog.category || 'Article');
+            const dateText = escapeHtml(blog.date || blog.publishedAt || '');
+            const readTime = escapeHtml(blog.readTime || blog.readingTime || '3 min read');
+            const title = escapeHtml(blog.title || '');
+            const desc = escapeHtml(blog.description || '');
+            const tagsHTML = (blog.tags || []).slice(0, 4).map(t => `<span class="chip">${escapeHtml(t)}</span>`).join('');
+
+            return `
+              <a href="${href}" class="blog-card${isFeatured ? ' blog-card--featured' : ''}">
+                <div class="blog-card-content">
+                  <div class="blog-card-meta">
+                    <span class="blog-category-badge">${category}</span>
+                    <span>${dateText}</span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span>${readTime}</span>
+                    ${isFeatured ? '<span class="blog-featured-label">FEATURED</span>' : ''}
+                  </div>
+                  <h2 class="blog-card-title">${title}</h2>
+                  <p class="blog-card-excerpt">${desc}</p>
+                  <div class="blog-card-footer">
+                    <div class="blog-card-tags">${tagsHTML}</div>
+                    <span class="blog-card-read">
+                      Read article <span class="blog-card-read-arrow" aria-hidden="true">&rarr;</span>
+                    </span>
+                  </div>
+                </div>
+              </a>`;
+          }).join('');
+
+          loadMoreWrap.hidden = filtered.length <= visibleCount;
+          if (!loadMoreWrap.hidden && loadMoreBtn) {
+            const remaining = filtered.length - visibleCount;
+            loadMoreBtn.querySelector('span').textContent = `Load More (${remaining} remaining)`;
+          }
+
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        searchInput?.addEventListener('input', (e) => {
+          searchQuery = e.target.value;
+          visibleCount = PAGE_SIZE;
+          clearBtn?.classList.toggle('visible', searchQuery.trim().length > 0);
+          renderGrid();
+        });
+
+        clearBtn?.addEventListener('click', () => {
+          searchQuery = '';
+          if (searchInput) {
+            searchInput.value = '';
+            searchInput.focus();
+          }
+          clearBtn.classList.remove('visible');
+          visibleCount = PAGE_SIZE;
+          renderGrid();
+        });
+
+        loadMoreBtn?.addEventListener('click', () => {
+          visibleCount += PAGE_SIZE;
+          renderGrid();
+        });
+
+        fetch('blogs.json')
+          .then(res => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+          })
+          .then(blogs => {
+            allBlogs = Array.isArray(blogs) ? blogs : [];
+            renderCategoryPills(allBlogs);
+            renderGrid();
+          })
+          .catch(error => {
+            console.error('Error loading blogs:', error);
+            countEl.textContent = 'Unavailable';
+            container.innerHTML = '<div class="blog-empty-state"><p>Could not load articles right now. Please refresh to try again.</p></div>';
+            loadMoreWrap.hidden = true;
+          });
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      })();
+    </script>
 </body>
-
 
 </html>

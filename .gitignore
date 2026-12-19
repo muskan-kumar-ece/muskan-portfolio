@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Temporary / Atomic Write Files
+*.tmp
+*.log
+npm-debug.log*
+
+# Rejected / Failed AI Drafts
+automation/data/rejected/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

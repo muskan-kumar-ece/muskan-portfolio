@@ -1,0 +1,77 @@
+name: Automated AI Blog Publisher
+
+on:
+  schedule:
+    # Run every day at 10:00 UTC (Modify as needed)
+    - cron: '0 10 * * *'
+
+  # Allow manual triggering from the GitHub Actions tab
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Publishing Mode (draft, review, publish)'
+        required: true
+        default: 'review'
+        type: choice
+        options:
+          - draft
+          - review
+          - publish
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blog-generator
+  cancel-in-progress: false
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Automation Test Suite
+        run: npm test
+
+      - name: Run Automation Pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          RUN_MODE: ${{ github.event.inputs.mode || 'review' }}
+        run: node automation/scripts/run.js
+
+      - name: Verify Site Links & Sitemap
+        run: node automation/scripts/seo.js check
+
+      - name: Security Check on Diff (No Leaked Secrets)
+        run: |
+          if git diff -- . ':(exclude)automation/data/rejected/*' | grep -E '(AIza[0-9A-Za-z_-]{35}|AQ\.[0-9A-Za-z_-]{20,}|sk-[a-zA-Z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9_]{30,})'; then
+            echo "ERROR: Potential API key detected in changes!"
+            exit 1
+          fi
+
+      - name: Check for Committable Changes
+        id: git-check
+        run: |
+          git add -- blogs.json sitemap.xml blogs/ automation/data/generated/ automation/data/history/
+          git status --porcelain
+          echo "changes=$(git diff --cached --name-only | wc -l)" >> $GITHUB_OUTPUT
+
+      - name: Commit and Push
+        if: steps.git-check.outputs.changes > 0
+        run: |
+          git config user.name "AI Blog Generator"
+          git config user.email "bot@muskankumar.in"
+          git commit -m "Automated blog update [skip ci]"
+          git push

@@ -1,0 +1,90 @@
+{
+  "categories": {
+    "Electronics": {
+      "weight": 1.2,
+      "subtopics": [
+        "Embedded Systems", "Microcontrollers", "PCB Design", "Sensors",
+        "Communication Protocols", "Power Electronics", "Semiconductor Technology",
+        "FPGA", "Signal Processing", "Analog Design", "RF Electronics"
+      ]
+    },
+    "AI": {
+      "weight": 1.3,
+      "subtopics": [
+        "Generative AI", "AI Agents", "Machine Learning", "Edge AI",
+        "AI Hardware", "AI Tools", "AI Trends", "Neural Networks",
+        "Computer Vision", "Natural Language Processing", "Reinforcement Learning",
+        "AI in Electronics", "TinyML", "LLMs"
+      ]
+    },
+    "Embedded": {
+      "weight": 1.2,
+      "subtopics": [
+        "RTOS", "Bare Metal Programming", "ARM Cortex", "Arduino",
+        "Raspberry Pi", "ESP32", "STM32", "Firmware Development",
+        "Bootloaders", "Device Drivers", "Low Power Design"
+      ]
+    },
+    "IoT": {
+      "weight": 1.1,
+      "subtopics": [
+        "IoT Protocols", "MQTT", "IoT Security", "Cloud IoT",
+        "Edge Computing", "Smart Sensors", "Industrial IoT", "Home Automation"
+      ]
+    },
+    "Robotics": {
+      "weight": 1.0,
+      "subtopics": [
+        "Robot Operating System", "Actuators", "Path Planning",
+        "Computer Vision for Robotics", "Drone Technology", "Autonomous Systems"
+      ]
+    },
+    "Software": {
+      "weight": 1.1,
+      "subtopics": [
+        "Python", "C", "C++", "Rust", "JavaScript",
+        "Git & Version Control", "Linux", "Developer Tools",
+        "Open Source", "API Design", "Clean Code", "Data Structures"
+      ]
+    },
+    "Technology": {
+      "weight": 1.0,
+      "subtopics": [
+        "Cloud Computing", "Cybersecurity", "Web Technologies",
+        "5G", "Quantum Computing", "Semiconductor Shortage", "Tech Trends"
+      ]
+    },
+    "Engineering": {
+      "weight": 1.1,
+      "subtopics": [
+        "ECE Concepts", "Engineering Mathematics", "Control Systems",
+        "Digital Electronics", "Communication Systems", "VLSI",
+        "Instrumentation", "Automation"
+      ]
+    },
+    "Career": {
+      "weight": 0.9,
+      "subtopics": [
+        "Engineering Career Paths", "Open Source Contribution",
+        "Technical Interviews", "Engineering Student Tips",
+        "Project Ideas", "Building a Portfolio", "Startup Journey"
+      ]
+    }
+  },
+  "prohibitedPatterns": [
+    "top 10 ways to",
+    "you won't believe",
+    "everything you need to know about",
+    "ultimate guide to",
+    "shocking",
+    "clickbait",
+    "fake news",
+    "conspiracy"
+  ],
+  "requiredQualitySignals": [
+    "technical_depth",
+    "practical_relevance",
+    "engineering_angle",
+    "accurate_terminology"
+  ]
+}
