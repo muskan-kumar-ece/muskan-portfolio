@@ -88,6 +88,12 @@
     margin-bottom: var(--space-lg);
 }
 
+[data-theme="light"] .article-category-badge {
+    background: rgba(29, 78, 216, 0.1);
+    color: #1d4ed8;
+    border-color: rgba(29, 78, 216, 0.25);
+}
+
 .article-category-badge {
     display: inline-flex;
     align-items: center;
@@ -349,8 +355,13 @@
 }
 
 .code-copy-btn.copied {
-    color: var(--success);
-    border-color: var(--success);
+    color: #16a34a;
+    border-color: #16a34a;
+}
+
+[data-theme="light"] .code-copy-btn.copied {
+    color: #15803d;
+    border-color: #15803d;
 }
 
 .code-block-wrapper pre {

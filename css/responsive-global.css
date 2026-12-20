@@ -133,7 +133,7 @@
 /* ===== MODAL/LIGHTBOX RESPONSIVE ===== */
 
 .modal,
-.lightbox {
+.lightbox-content {
     max-width: 90vw;
     max-height: 90vh;
     overflow-y: auto;
@@ -142,7 +142,7 @@
 @media (max-width: 768px) {
 
     .modal,
-    .lightbox {
+    .lightbox-content {
         max-width: 95vw;
         max-height: 95vh;
         border-radius: var(--radius-lg);

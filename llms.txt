@@ -17,7 +17,7 @@
 - [LabOps](https://github.com/muskan-kumar-ece/labops): Python operations platform featuring deterministic inventory ledgers, procurement APIs, and modular workflow services.
 - [Network Traffic Intelligence Engine (NTIE)](https://github.com/muskan-kumar-ece/network-traffic-intelligence-engine): Deterministic PCAP packet inspection engine and rule-based cybersecurity risk scoring tool built in Python.
 - [Lane Change Violation Detection](https://github.com/muskan-kumar-ece/computer-vision-projects): Automated traffic video perception pipeline using Python, YOLO, and OpenCV.
-- [Enquebet](https://github.com/muskan-kumar-ece/enquebet-mvp): Real-time collaborative project and innovation platform MVP created and architected by Muskan Kumar (https://enquebet.com) using Next.js, TypeScript, Django, REST APIs, and WebSockets.
+- [Enquebet](https://github.com/muskan-kumar-ece/enquebet-mvp): Real-time collaborative project and innovation platform MVP created and architected by Muskan Kumar using Next.js, TypeScript, Django, REST APIs, and WebSockets.
 - [Sandhi Memory Mapping Dataset](https://github.com/muskan-kumar-ece/sandhi-memory-mapping-dataset): Python toolchain producing RAG-ready structured JSON linguistic corpora.
 - [Venopai](https://github.com/muskan-kumar-ece/Venopai): TypeScript e-commerce storefront application.
 - [CertiVault](https://github.com/muskan-kumar-ece/certivault): TypeScript credential management prototype.

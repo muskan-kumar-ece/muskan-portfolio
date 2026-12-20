@@ -17,13 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
 function initPreloader() {
   const preloader = document.querySelector('.preloader');
   if (!preloader) return;
-
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      preloader.classList.add('loaded');
-      document.body.classList.add('loaded');
-    }, 500);
-  });
+  preloader.classList.add('loaded');
+  document.body.classList.add('loaded');
 }
 
 // ============================================
@@ -213,10 +208,10 @@ function initCommandPalette() {
     if (!results) return;
 
     results.innerHTML = items.map(item => `
-      <div class="command-result" data-url="${item.url || ''}" data-action="${item.action || ''}">
+      <button type="button" class="command-result" data-url="${item.url || ''}" data-action="${item.action || ''}" style="width:100%;background:transparent;border:none;text-align:left;font-family:inherit;">
         <span class="command-result-icon">${item.icon}</span>
         <span class="command-result-title">${item.title}</span>
-      </div>
+      </button>
     `).join('');
 
     // Add click handlers
@@ -256,32 +251,6 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 const backToTop = document.querySelector('.back-to-top');
 backToTop?.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-
-// ============================================
-// FORM HANDLING
-// ============================================
-const contactForm = document.querySelector('.contact-form');
-contactForm?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  const btn = contactForm.querySelector('button[type="submit"]');
-  const originalText = btn.textContent;
-  btn.textContent = 'Sending...';
-  btn.disabled = true;
-
-  // Simulate form submission
-  await new Promise(resolve => setTimeout(resolve, 1500));
-
-  btn.textContent = 'Sent!';
-  btn.style.background = 'var(--success)';
-
-  setTimeout(() => {
-    btn.textContent = originalText;
-    btn.style.background = '';
-    btn.disabled = false;
-    contactForm.reset();
-  }, 2000);
 });
 
 // ============================================

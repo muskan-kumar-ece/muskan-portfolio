@@ -194,28 +194,55 @@ function initGalleryModal() {
     const modal = document.querySelector('.modal');
     const modalImage = modal?.querySelector('.modal-image');
     const modalClose = modal?.querySelector('.modal-close');
+    let lastTrigger = null;
+
+    if (!modal) return;
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Certificate preview dialog');
 
     galleryItems.forEach(item => {
-        item.addEventListener('click', () => {
-            const imgSrc = item.querySelector('img')?.src;
+        const openItem = () => {
+            const img = item.querySelector('img');
+            const imgSrc = img?.src;
             if (modalImage && imgSrc) {
+                lastTrigger = item;
                 modalImage.src = imgSrc;
+                modalImage.alt = img.alt || 'Certificate preview';
                 modalBackdrop?.classList.add('active');
-                modal?.classList.add('active');
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                modalClose?.focus();
             }
-        });
+        };
+
+        item.addEventListener('click', openItem);
+        if (item.tagName !== 'BUTTON') {
+            item.setAttribute('tabindex', '0');
+            item.setAttribute('role', 'button');
+            item.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openItem();
+                }
+            });
+        }
     });
 
     modalClose?.addEventListener('click', closeModal);
     modalBackdrop?.addEventListener('click', closeModal);
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeModal();
+        if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
     });
 
     function closeModal() {
         modalBackdrop?.classList.remove('active');
-        modal?.classList.remove('active');
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+        if (modalImage) modalImage.removeAttribute('src');
+        lastTrigger?.focus();
+        lastTrigger = null;
     }
 }
 

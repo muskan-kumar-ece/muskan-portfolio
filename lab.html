@@ -5,6 +5,7 @@
     <!-- Primary Meta Tags -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
     <title>Experiments &amp; Lab | Muskan Kumar | AI Datasets, Mobile &amp; Tooling</title>
     <meta name="description"
         content="Muskan Kumar's engineering lab: experimental prototypes including Sandhi Memory Mapping RAG dataset, CertiVault, Recallr mobile apps, and Quebet AI tooling.">
@@ -40,6 +41,24 @@
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/animations.css">
     <link rel="stylesheet" href="css/responsive-global.css">
+    <style>
+        .lab-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-lg);
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.32);
+            border-radius: var(--radius-full);
+            font-size: var(--text-sm);
+            color: var(--warning);
+        }
+        [data-theme="light"] .lab-status-pill {
+            color: #92400e;
+            background: rgba(245, 158, 11, 0.16);
+            border-color: rgba(180, 83, 9, 0.35);
+        }
+    </style>
 </head>
 
 <body>
@@ -85,6 +104,9 @@
         <div class="command-palette-results"></div>
     </div>
 
+    <!-- Main Content -->
+    <main id="main-content">
+
     <!-- Hero -->
     <section class="section" style="padding-top: 150px;">
         <div class="container text-center">
@@ -93,11 +115,9 @@
                 style="font-size: var(--text-lg); color: var(--text-secondary); max-width: 600px; margin: var(--space-lg) auto var(--space-2xl);">
                 Where ideas come to life. Experimental projects, concept demos, and prototypes that push boundaries.
             </p>
-            <div class="reveal"
-                style="display: inline-flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-full);">
-                <i data-lucide="flask-conical" style="width: 18px; height: 18px; color: var(--warning);"></i>
-                <span style="font-size: var(--text-sm); color: var(--warning);">Experimental - Some projects may be
-                    incomplete</span>
+            <div class="reveal lab-status-pill">
+                <i data-lucide="flask-conical" style="width: 18px; height: 18px;"></i>
+                <span>Experimental &ndash; Prototypes &amp; active R&amp;D repositories</span>
             </div>
         </div>
     </section>
@@ -105,18 +125,19 @@
     <!-- Lab Grid -->
     <section class="section" style="padding-top: var(--space-2xl);">
         <div class="container">
+            <h2 class="sr-only">Experimental Projects</h2>
             <div class="grid grid-cols-2 gap-lg">
 
                 <!-- Experiment 1: Sandhi Dataset -->
                 <div class="card reveal tilt-card">
                     <div
-                        style="height: 180px; background: linear-gradient(135deg, #4f8cff 0%, #22d3ee 100%); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-lg); position: relative; overflow: hidden;">
+                        style="height: 180px; background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-lg); position: relative; overflow: hidden;">
                         <i data-lucide="database-zap" style="width: 48px; height: 48px; color: white;"></i>
                         <span
-                            style="position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.35); padding: 4px 10px; border-radius: 4px; font-size: 11px; color: white;">DATASET</span>
+                            style="position: absolute; top: 12px; right: 12px; background: rgba(11,15,26,0.75); padding: 4px 8px; border-radius: 4px; font-size: 11px; color: white;">DATASET</span>
                     </div>
                     <span class="badge badge-primary" style="margin-bottom: var(--space-sm);">AI / RAG</span>
-                    <h4 style="margin-bottom: var(--space-sm);">Sandhi Memory Mapping Dataset</h4>
+                    <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-sm);">Sandhi Memory Mapping Dataset</h3>
                     <p style="font-size: var(--text-sm); color: var(--text-muted); margin-bottom: var(--space-md);">
                         Python generation and structuring scripts producing clean JSON corpora ready for retrieval-augmented generation workflows.</p>
                     <div class="flex gap-sm">
@@ -127,13 +148,13 @@
                 <!-- Experiment 2: CertiVault -->
                 <div class="card reveal tilt-card" style="transition-delay: 100ms;">
                     <div
-                        style="height: 180px; background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-lg); position: relative; overflow: hidden;">
+                        style="height: 180px; background: linear-gradient(135deg, #6d28d9 0%, #4338ca 100%); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-lg); position: relative; overflow: hidden;">
                         <i data-lucide="file-badge-2" style="width: 48px; height: 48px; color: white;"></i>
                         <span
-                            style="position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.35); padding: 4px 10px; border-radius: 4px; font-size: 11px; color: white;">PROTOTYPE</span>
+                            style="position: absolute; top: 12px; right: 12px; background: rgba(11,15,26,0.75); padding: 4px 8px; border-radius: 4px; font-size: 11px; color: white;">PROTOTYPE</span>
                     </div>
                     <span class="badge badge-secondary" style="margin-bottom: var(--space-sm);">TypeScript</span>
-                    <h4 style="margin-bottom: var(--space-sm);">CertiVault</h4>
+                    <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-sm);">CertiVault</h3>
                     <p style="font-size: var(--text-sm); color: var(--text-muted); margin-bottom: var(--space-md);">
                         Full-stack credential organization and verification prototype built with TypeScript.</p>
                     <div class="flex gap-sm">
@@ -144,13 +165,13 @@
                 <!-- Experiment 3: Recallr Cross-Platform -->
                 <div class="card reveal tilt-card" style="transition-delay: 150ms;">
                     <div
-                        style="height: 180px; background: linear-gradient(135deg, #22c55e 0%, #10b981 100%); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-lg); position: relative; overflow: hidden;">
+                        style="height: 180px; background: linear-gradient(135deg, #16a34a 0%, #059669 100%); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-lg); position: relative; overflow: hidden;">
                         <i data-lucide="smartphone" style="width: 48px; height: 48px; color: white;"></i>
                         <span
-                            style="position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.35); padding: 4px 10px; border-radius: 4px; font-size: 11px; color: white;">MOBILE</span>
+                            style="position: absolute; top: 12px; right: 12px; background: rgba(11,15,26,0.75); padding: 4px 8px; border-radius: 4px; font-size: 11px; color: white;">MOBILE</span>
                     </div>
                     <span class="badge badge-highlight" style="margin-bottom: var(--space-sm);">React Native &amp; Flutter</span>
-                    <h4 style="margin-bottom: var(--space-sm);">Recallr Cross-Platform Experiments</h4>
+                    <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-sm);">Recallr Cross-Platform Experiments</h3>
                     <p style="font-size: var(--text-sm); color: var(--text-muted); margin-bottom: var(--space-md);">
                         Parallel mobile client prototypes comparing React Native (TypeScript) and Flutter (Dart) for rapid recall workflows.</p>
                     <div class="flex gap-sm">
@@ -162,13 +183,13 @@
                 <!-- Experiment 4: Quebet AI -->
                 <div class="card reveal tilt-card" style="transition-delay: 200ms;">
                     <div
-                        style="height: 180px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-lg); position: relative; overflow: hidden;">
+                        style="height: 180px; background: linear-gradient(135deg, #d97706 0%, #b45309 100%); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-lg); position: relative; overflow: hidden;">
                         <i data-lucide="bot" style="width: 48px; height: 48px; color: white;"></i>
                         <span
-                            style="position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.35); padding: 4px 10px; border-radius: 4px; font-size: 11px; color: white;">PYTHON</span>
+                            style="position: absolute; top: 12px; right: 12px; background: rgba(11,15,26,0.75); padding: 4px 8px; border-radius: 4px; font-size: 11px; color: white;">PYTHON</span>
                     </div>
                     <span class="badge badge-primary" style="margin-bottom: var(--space-sm);">AI Tooling</span>
-                    <h4 style="margin-bottom: var(--space-sm);">Quebet AI</h4>
+                    <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-sm);">Quebet AI</h3>
                     <p style="font-size: var(--text-sm); color: var(--text-muted); margin-bottom: var(--space-md);">
                         Python assistant and task-planning prototype built to streamline project scaffolding and execution workflows.</p>
                     <div class="flex gap-sm">
@@ -193,6 +214,8 @@
             </a>
         </div>
     </section>
+
+    </main>
 
         <!-- Footer -->
     <footer class="footer">
@@ -227,7 +250,7 @@
 
                 <!-- Navigation Col -->
                 <div class="footer-col">
-                    <h5>Navigate</h5>
+                    <h2>Navigate</h2>
                     <ul class="footer-links">
                         <li><a href="index.html">Home</a></li>
                         <li><a href="identity.html">Identity</a></li>
@@ -240,7 +263,7 @@
 
                 <!-- More Col -->
                 <div class="footer-col">
-                    <h5>More</h5>
+                    <h2>More</h2>
                     <ul class="footer-links">
                         <li><a href="blog.html">Blog</a></li>
                         <li><a href="gallery.html">Gallery</a></li>
@@ -252,7 +275,7 @@
 
                 <!-- Contact Col -->
                 <div class="footer-col">
-                    <h5>Contact</h5>
+                    <h2>Contact</h2>
                     <a href="mailto:muskankumar7842@gmail.com" class="footer-contact-item">
                         <i data-lucide="mail" style="width:16px;height:16px;"></i>
                         muskankumar7842@gmail.com
@@ -265,9 +288,9 @@
                         <i data-lucide="linkedin" style="width:16px;height:16px;"></i>
                         muskan-kumar-ece
                     </a>
-                    <a href="https://enquebet.com" target="_blank" rel="noopener noreferrer" class="footer-contact-item">
-                        <i data-lucide="globe" style="width:16px;height:16px;"></i>
-                        enquebet.com
+                    <a href="https://orcid.org/0009-0004-1214-1094" target="_blank" rel="noopener noreferrer" class="footer-contact-item">
+                        <i data-lucide="book-open-check" style="width:16px;height:16px;"></i>
+                        ORCID: 0009-0004-1214-1094
                     </a>
                 </div>
 

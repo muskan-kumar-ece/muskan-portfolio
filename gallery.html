@@ -5,11 +5,12 @@
     <!-- Primary Meta Tags -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gallery | Muskan Kumar | Project Screenshots & Visual Portfolio</title>
+    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+    <title>Gallery | Muskan Kumar | Project Screenshots &amp; Verified Highlights</title>
     <meta name="description"
-        content="Visual portfolio of Muskan Kumar's work - project screenshots, UI designs, and visual showcase of Full Stack applications and innovative solutions.">
+        content="Visual showcase of Muskan Kumar's real engineering work: live portfolio UI, project ecosystem, TinyML technical articles, and verified credentials.">
     <meta name="keywords"
-        content="Muskan Kumar gallery, Project screenshots, UI portfolio, Visual portfolio, Developer portfolio gallery">
+        content="Muskan Kumar gallery, Project screenshots, Edge AI article UI, Verified certificates, Engineering visual portfolio">
     <meta name="author" content="Muskan Kumar">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://muskankumar.in/gallery.html">
@@ -18,7 +19,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://muskankumar.in/gallery.html">
     <meta property="og:title" content="Gallery | Muskan Kumar">
-    <meta property="og:description" content="Visual portfolio showcasing project screenshots and UI designs.">
+    <meta property="og:description" content="Authentic screenshots of Muskan Kumar's engineering projects, articles, and verified credentials.">
     <meta property="og:image" content="https://muskankumar.in/assets/images/og-cover.png">
     <meta property="og:site_name" content="Muskan Kumar Portfolio">
 
@@ -26,7 +27,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://muskankumar.in/gallery.html">
     <meta name="twitter:title" content="Gallery | Muskan Kumar">
-    <meta name="twitter:description" content="Visual portfolio of projects, UI designs, and screenshots.">
+    <meta name="twitter:description" content="Authentic screenshots of engineering projects, technical publications, and verified credentials.">
     <meta name="twitter:image" content="https://muskankumar.in/assets/images/og-cover.png">
     <meta name="twitter:creator" content="@muskankumar7842">
 
@@ -54,60 +55,65 @@
             overflow: hidden;
             border-radius: var(--radius-xl);
             cursor: pointer;
-            transition: all var(--transition-base);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface);
+            padding: 0;
+            text-align: left;
+            font: inherit;
+            transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
         }
 
-        .gallery-item:hover {
-            transform: translateY(-8px);
+        .gallery-item:hover,
+        .gallery-item:focus-visible {
+            transform: translateY(-6px);
             box-shadow: var(--glow-primary);
+            border-color: var(--accent-primary);
         }
 
         .gallery-item img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: all var(--transition-base);
+            transition: transform var(--transition-base);
         }
 
         .gallery-item:hover img {
-            transform: scale(1.1);
+            transform: scale(1.06);
         }
 
         .gallery-item-overlay {
             position: absolute;
             inset: 0;
             background: linear-gradient(180deg,
-                    transparent 0%,
-                    rgba(0, 0, 0, 0.7) 100%);
-            opacity: 0;
-            transition: all var(--transition-base);
+                    rgba(11, 15, 26, 0.05) 35%,
+                    rgba(11, 15, 26, 0.88) 100%);
+            opacity: 1;
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
             padding: var(--space-lg);
         }
 
-        .gallery-item:hover .gallery-item-overlay {
-            opacity: 1;
-        }
-
         .gallery-item-title {
-            color: white;
+            color: #ffffff;
             font-weight: 600;
-            font-size: var(--text-lg);
-            margin-bottom: var(--space-xs);
+            font-size: var(--text-base);
+            margin-bottom: 2px;
         }
 
         .gallery-item-category {
-            color: rgba(255, 255, 255, 0.8);
-            font-size: var(--text-sm);
+            color: #cbd5e1;
+            font-size: var(--text-xs);
+            font-family: var(--font-mono);
         }
 
         /* Lightbox */
         .lightbox {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.95);
+            max-width: none;
+            max-height: none;
+            background: rgba(5, 8, 18, 0.94);
             display: none;
             align-items: center;
             justify-content: center;
@@ -127,28 +133,29 @@
 
         .lightbox img {
             max-width: 100%;
-            max-height: 90vh;
+            max-height: 82vh;
             border-radius: var(--radius-xl);
+            border: 1px solid rgba(255, 255, 255, 0.16);
         }
 
         .lightbox-close {
             position: absolute;
-            top: -50px;
+            top: -48px;
             right: 0;
             width: 40px;
             height: 40px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
             border-radius: var(--radius-lg);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: all var(--transition-base);
+            transition: background var(--transition-base);
         }
 
         .lightbox-close:hover {
-            background: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.25);
         }
 
         /* Filter Buttons */
@@ -161,11 +168,13 @@
         }
 
         .filter-btn {
-            padding: 12px 24px;
+            padding: 10px 22px;
+            min-height: 44px;
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
             color: var(--text-primary);
+            font-family: var(--font-primary);
             font-weight: 500;
             cursor: pointer;
             transition: all var(--transition-base);
@@ -173,9 +182,9 @@
 
         .filter-btn:hover,
         .filter-btn.active {
-            background: var(--accent-primary);
-            border-color: var(--accent-primary);
-            color: white;
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
         }
 
         @media (max-width: 768px) {
@@ -185,6 +194,7 @@
             }
 
             .filter-buttons {
+                display: grid;
                 grid-template-columns: repeat(2, 1fr);
             }
         }
@@ -192,14 +202,6 @@
 </head>
 
 <body>
-    <!-- Preloader -->
-    <div class="preloader">
-        <div class="preloader-logo">MK</div>
-        <div class="preloader-bar">
-            <div class="preloader-progress"></div>
-        </div>
-    </div>
-
     <canvas id="particles-canvas"
         style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;"></canvas>
     <div class="gradient-mesh"></div>
@@ -238,13 +240,16 @@
         <div class="command-palette-results"></div>
     </div>
 
+    <!-- Main Content -->
+    <main id="main-content">
+
     <!-- Hero -->
     <section class="section" style="padding-top: 150px;">
         <div class="container text-center">
             <h1 class="reveal">Visual <span class="gradient-text">Gallery</span></h1>
             <p class="reveal"
-                style="font-size: var(--text-lg); color: var(--text-secondary); max-width: 600px; margin: var(--space-lg) auto var(--space-2xl);">
-                Moments captured in pixels. A visual journey through my work, experiences, and creative explorations.
+                style="font-size: var(--text-lg); color: var(--text-secondary); max-width: 620px; margin: var(--space-lg) auto var(--space-2xl);">
+                Real snapshots from my portfolio builds, technical publications, and verified training credentials.
             </p>
         </div>
     </section>
@@ -252,12 +257,11 @@
     <!-- Filter Buttons -->
     <section class="section" style="padding-top: 0;">
         <div class="container">
-            <div class="filter-buttons">
-                <button class="filter-btn active" data-filter="all">All</button>
-                <button class="filter-btn" data-filter="projects">Projects</button>
-                <button class="filter-btn" data-filter="events">Events</button>
-                <button class="filter-btn" data-filter="achievements">Achievements</button>
-                <button class="filter-btn" data-filter="random">Random</button>
+            <div class="filter-buttons" role="group" aria-label="Filter visual gallery">
+                <button type="button" class="filter-btn active" data-filter="all">All</button>
+                <button type="button" class="filter-btn" data-filter="projects">Projects &amp; UI</button>
+                <button type="button" class="filter-btn" data-filter="writing">Technical Writing</button>
+                <button type="button" class="filter-btn" data-filter="credentials">Credentials</button>
             </div>
         </div>
     </section>
@@ -265,114 +269,98 @@
     <!-- Gallery Grid -->
     <section class="section" style="padding-top: 0; padding-bottom: 80px;">
         <div class="container">
+            <h2 class="sr-only">Visual Showcase Items</h2>
             <div class="gallery-grid" id="galleryGrid">
 
-                <!-- Gallery Item 1 -->
-                <div class="gallery-item reveal" data-category="projects">
-                    <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&h=600&fit=crop"
-                        alt="Project 1">
+                <button type="button" class="gallery-item reveal" data-category="projects">
+                    <img src="assets/images/gallery/portfolio-hero.webp" width="800" height="600"
+                        alt="Muskan Kumar engineering portfolio homepage interface">
                     <div class="gallery-item-overlay">
-                        <div class="gallery-item-title">Web Development Project</div>
-                        <div class="gallery-item-category">Projects</div>
+                        <div class="gallery-item-title">Engineering Portfolio Interface</div>
+                        <div class="gallery-item-category">Projects &amp; UI</div>
                     </div>
-                </div>
+                </button>
 
-                <!-- Gallery Item 2 -->
-                <div class="gallery-item reveal" data-category="events">
-                    <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=600&fit=crop"
-                        alt="Event 1">
+                <button type="button" class="gallery-item reveal" data-category="projects">
+                    <img src="assets/images/gallery/ecosystem-projects.webp" width="800" height="600" loading="lazy"
+                        alt="Ecosystem page featuring LabOps, NTIE, Lane Change Vision Detection, and Enquebet">
                     <div class="gallery-item-overlay">
-                        <div class="gallery-item-title">Tech Conference 2024</div>
-                        <div class="gallery-item-category">Events</div>
+                        <div class="gallery-item-title">Project Ecosystem Grid</div>
+                        <div class="gallery-item-category">Projects &amp; UI</div>
                     </div>
-                </div>
+                </button>
 
-                <!-- Gallery Item 3 -->
-                <div class="gallery-item reveal" data-category="achievements">
-                    <img src="https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?w=800&h=600&fit=crop"
-                        alt="Achievement 1">
+                <button type="button" class="gallery-item reveal" data-category="writing">
+                    <img src="assets/images/gallery/tinyml-article.webp" width="800" height="600" loading="lazy"
+                        alt="Edge AI on Microcontrollers TinyML technical deep-dive reader layout">
                     <div class="gallery-item-overlay">
-                        <div class="gallery-item-title">Hackathon Winner</div>
-                        <div class="gallery-item-category">Achievements</div>
+                        <div class="gallery-item-title">TinyML Technical Article Reader</div>
+                        <div class="gallery-item-category">Technical Writing</div>
                     </div>
-                </div>
+                </button>
 
-                <!-- Gallery Item 4 -->
-                <div class="gallery-item reveal" data-category="projects">
-                    <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&h=600&fit=crop"
-                        alt="Project 2">
+                <button type="button" class="gallery-item reveal" data-category="writing">
+                    <img src="assets/images/gallery/technical-blog-hub.webp" width="800" height="600" loading="lazy"
+                        alt="Technical blog archive with search and category filtering">
                     <div class="gallery-item-overlay">
-                        <div class="gallery-item-title">Mobile App Design</div>
-                        <div class="gallery-item-category">Projects</div>
+                        <div class="gallery-item-title">Static Blog Engine &amp; Filter Hub</div>
+                        <div class="gallery-item-category">Technical Writing</div>
                     </div>
-                </div>
+                </button>
 
-                <!-- Gallery Item 5 -->
-                <div class="gallery-item reveal" data-category="random">
-                    <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&h=600&fit=crop"
-                        alt="Random 1">
+                <button type="button" class="gallery-item reveal" data-category="credentials">
+                    <img src="https://res.cloudinary.com/dkpxpsshz/image/upload/v1770271764/Screenshot_5-2-2026_112142__meneju.jpg"
+                        width="800" height="600" loading="lazy" alt="VaultofCodes Web Development Virtual Internship Certificate">
                     <div class="gallery-item-overlay">
-                        <div class="gallery-item-title">Team Collaboration</div>
-                        <div class="gallery-item-category">Random</div>
+                        <div class="gallery-item-title">VaultofCodes Web Dev Internship</div>
+                        <div class="gallery-item-category">Credentials</div>
                     </div>
-                </div>
+                </button>
 
-                <!-- Gallery Item 6 -->
-                <div class="gallery-item reveal" data-category="events">
-                    <img src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&h=600&fit=crop"
-                        alt="Event 2">
+                <button type="button" class="gallery-item reveal" data-category="credentials">
+                    <img src="https://res.cloudinary.com/dkpxpsshz/image/upload/v1770271763/Screenshot_5-2-2026_112329__jczv4g.jpg"
+                        width="800" height="600" loading="lazy" alt="Altium Education PCB Basic Design Course Certificate">
                     <div class="gallery-item-overlay">
-                        <div class="gallery-item-title">Workshop Session</div>
-                        <div class="gallery-item-category">Events</div>
+                        <div class="gallery-item-title">Altium Education PCB Design</div>
+                        <div class="gallery-item-category">Credentials</div>
                     </div>
-                </div>
+                </button>
 
-                <!-- Gallery Item 7 -->
-                <div class="gallery-item reveal" data-category="projects">
-                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=600&fit=crop"
-                        alt="Project 3">
+                <button type="button" class="gallery-item reveal" data-category="credentials">
+                    <img src="https://res.cloudinary.com/dkpxpsshz/image/upload/v1770271763/Screenshot_5-2-2026_112245__vqvnts.jpg"
+                        width="800" height="600" loading="lazy" alt="Electronic Arts Forage Software Engineering Job Simulation Certificate">
                     <div class="gallery-item-overlay">
-                        <div class="gallery-item-title">Data Analytics Dashboard</div>
-                        <div class="gallery-item-category">Projects</div>
+                        <div class="gallery-item-title">EA Software Engineering Simulation</div>
+                        <div class="gallery-item-category">Credentials</div>
                     </div>
-                </div>
+                </button>
 
-                <!-- Gallery Item 8 -->
-                <div class="gallery-item reveal" data-category="achievements">
-                    <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=800&h=600&fit=crop"
-                        alt="Achievement 2">
+                <button type="button" class="gallery-item reveal" data-category="credentials">
+                    <img src="https://res.cloudinary.com/dkpxpsshz/image/upload/v1770271759/Screenshot_5-2-2026_112819__qdu19c.jpg"
+                        width="800" height="600" loading="lazy" alt="MSME-CITD Hyderabad Entrepreneurship Awareness Program Certificate">
                     <div class="gallery-item-overlay">
-                        <div class="gallery-item-title">Certification Complete</div>
-                        <div class="gallery-item-category">Achievements</div>
+                        <div class="gallery-item-title">MSME&ndash;CITD Hyderabad EAP</div>
+                        <div class="gallery-item-category">Credentials</div>
                     </div>
-                </div>
-
-                <!-- Gallery Item 9 -->
-                <div class="gallery-item reveal" data-category="random">
-                    <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&h=600&fit=crop"
-                        alt="Random 2">
-                    <div class="gallery-item-overlay">
-                        <div class="gallery-item-title">Creative Brainstorming</div>
-                        <div class="gallery-item-category">Random</div>
-                    </div>
-                </div>
+                </button>
 
             </div>
         </div>
     </section>
 
     <!-- Lightbox -->
-    <div class="lightbox" id="lightbox">
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged visual preview">
         <div class="lightbox-content">
-            <button class="lightbox-close" aria-label="Close lightbox">
+            <button type="button" class="lightbox-close" aria-label="Close lightbox">
                 <i data-lucide="x" style="width: 20px; height: 20px; color: white;"></i>
             </button>
-            <img src="" alt="Gallery item" id="lightboxImage">
+            <img alt="Enlarged gallery preview" id="lightboxImage">
         </div>
     </div>
 
+    </main>
+
     <!-- Footer -->
-        <!-- Footer -->
     <footer class="footer">
         <div class="container">
             <div class="footer-top">
@@ -405,7 +393,7 @@
 
                 <!-- Navigation Col -->
                 <div class="footer-col">
-                    <h5>Navigate</h5>
+                    <h2>Navigate</h2>
                     <ul class="footer-links">
                         <li><a href="index.html">Home</a></li>
                         <li><a href="identity.html">Identity</a></li>
@@ -418,7 +406,7 @@
 
                 <!-- More Col -->
                 <div class="footer-col">
-                    <h5>More</h5>
+                    <h2>More</h2>
                     <ul class="footer-links">
                         <li><a href="blog.html">Blog</a></li>
                         <li><a href="gallery.html">Gallery</a></li>
@@ -430,7 +418,7 @@
 
                 <!-- Contact Col -->
                 <div class="footer-col">
-                    <h5>Contact</h5>
+                    <h2>Contact</h2>
                     <a href="mailto:muskankumar7842@gmail.com" class="footer-contact-item">
                         <i data-lucide="mail" style="width:16px;height:16px;"></i>
                         muskankumar7842@gmail.com
@@ -443,9 +431,9 @@
                         <i data-lucide="linkedin" style="width:16px;height:16px;"></i>
                         muskan-kumar-ece
                     </a>
-                    <a href="https://enquebet.com" target="_blank" rel="noopener noreferrer" class="footer-contact-item">
-                        <i data-lucide="globe" style="width:16px;height:16px;"></i>
-                        enquebet.com
+                    <a href="https://orcid.org/0009-0004-1214-1094" target="_blank" rel="noopener noreferrer" class="footer-contact-item">
+                        <i data-lucide="book-open-check" style="width:16px;height:16px;"></i>
+                        ORCID: 0009-0004-1214-1094
                     </a>
                 </div>
 
@@ -473,69 +461,65 @@
     <script src="js/effects.js"></script>
 
     <script>
-        // Gallery Filter
-        const filterBtns = document.querySelectorAll('.filter-btn');
-        const galleryItems = document.querySelectorAll('.gallery-item');
+        (function initGalleryPage() {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const galleryItems = document.querySelectorAll('.gallery-item');
 
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                // Update active button
-                filterBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const filter = btn.getAttribute('data-filter');
 
-                const filter = btn.getAttribute('data-filter');
-
-                // Filter items
-                galleryItems.forEach(item => {
-                    if (filter === 'all' || item.getAttribute('data-category') === filter) {
-                        item.style.display = 'block';
-                        setTimeout(() => item.style.opacity = '1', 10);
-                    } else {
-                        item.style.opacity = '0';
-                        setTimeout(() => item.style.display = 'none', 300);
-                    }
+                    galleryItems.forEach(item => {
+                        const match = filter === 'all' || item.getAttribute('data-category') === filter;
+                        item.style.display = match ? '' : 'none';
+                        if (match) item.classList.add('active');
+                    });
                 });
             });
-        });
 
-        // Lightbox
-        const lightbox = document.getElementById('lightbox');
-        const lightboxImage = document.getElementById('lightboxImage');
-        const lightboxClose = document.querySelector('.lightbox-close');
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImage = document.getElementById('lightboxImage');
+            const lightboxClose = document.querySelector('.lightbox-close');
+            let lastTrigger = null;
 
-        galleryItems.forEach(item => {
-            item.addEventListener('click', () => {
-                const img = item.querySelector('img');
-                lightboxImage.src = img.src;
-                lightbox.classList.add('active');
-                document.body.style.overflow = 'hidden';
+            galleryItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const img = item.querySelector('img');
+                    if (!img || !img.src) return;
+                    lastTrigger = item;
+                    lightboxImage.src = img.src;
+                    lightboxImage.alt = img.alt || 'Gallery image preview';
+                    lightbox.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                    lightboxClose?.focus();
+                });
             });
-        });
 
-        lightboxClose.addEventListener('click', closeLightbox);
-        lightbox.addEventListener('click', (e) => {
-            if (e.target === lightbox) closeLightbox();
-        });
-
-        function closeLightbox() {
-            lightbox.classList.remove('active');
-            document.body.style.overflow = '';
-        }
-
-        // ESC key to close lightbox
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && lightbox.classList.contains('active')) {
-                closeLightbox();
+            function closeLightbox() {
+                lightbox.classList.remove('active');
+                document.body.style.overflow = '';
+                lightboxImage?.removeAttribute('src');
+                lastTrigger?.focus();
+                lastTrigger = null;
             }
-        });
+
+            lightboxClose?.addEventListener('click', closeLightbox);
+            lightbox?.addEventListener('click', (e) => {
+                if (e.target === lightbox) closeLightbox();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && lightbox?.classList.contains('active')) {
+                    closeLightbox();
+                }
+            });
+        })();
     </script>
-    
+
     <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
     <script>lucide.createIcons();</script>
 </body>
 
-
 </html>
-
-
-

@@ -27,8 +27,8 @@
 
     /* Text Colors */
     --text-primary: #ffffff;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
     --text-inverse: #0b0f1a;
 
     /* Border Colors */
@@ -121,18 +121,24 @@
     --bg-elevated: #f1f5f9;
     --bg-overlay: rgba(248, 250, 252, 0.9);
 
+    --accent-primary: #1d4ed8;
+    --accent-secondary: #6d28d9;
+    --accent-highlight: #0e7490;
+    --accent-gradient: linear-gradient(135deg, #2563eb 0%, #6d28d9 100%);
+    --accent-gradient-hover: linear-gradient(135deg, #1d4ed8 0%, #5b21b6 100%);
+
     --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #94a3b8;
+    --text-secondary: #334155;
+    --text-muted: #475569;
     --text-inverse: #ffffff;
 
-    --border-subtle: rgba(0, 0, 0, 0.05);
-    --border-default: rgba(0, 0, 0, 0.1);
-    --border-strong: rgba(0, 0, 0, 0.15);
+    --border-subtle: rgba(15, 23, 42, 0.08);
+    --border-default: rgba(15, 23, 42, 0.14);
+    --border-strong: rgba(15, 23, 42, 0.22);
 
-    --glass-bg: rgba(255, 255, 255, 0.7);
-    --glass-border: rgba(0, 0, 0, 0.1);
-    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    --glass-bg: rgba(255, 255, 255, 0.85);
+    --glass-border: rgba(15, 23, 42, 0.1);
+    --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
 }
 
 /* ============================================
@@ -718,6 +724,13 @@ code {
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
+}
+
+/* Disable particles on mobile & reduced motion across all pages */
+@media (max-width: 768px), (prefers-reduced-motion: reduce) {
+    #particles-canvas {
+        display: none !important;
+    }
 }
 
 /* Reduced Motion */

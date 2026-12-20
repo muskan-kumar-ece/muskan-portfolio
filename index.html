@@ -5,6 +5,7 @@
     <!-- Primary Meta Tags -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
     <title>Muskan Kumar | ECE Undergraduate, Edge AI &amp; Full-Stack Builder</title>
     <meta name="description"
         content="Muskan Kumar — Electronics &amp; Communication Engineering undergraduate at MRCET, Hyderabad. Building Edge AI (TinyML), Computer Vision, Network Security, and Full-Stack systems.">
@@ -107,8 +108,7 @@
           "name": "Enquebet",
           "applicationCategory": "CollaborationApplication",
           "operatingSystem": "Web",
-          "url": "https://enquebet.com",
-          "sameAs": "https://github.com/muskan-kumar-ece/enquebet-mvp",
+          "url": "https://github.com/muskan-kumar-ece/enquebet-mvp",
           "creator": { "@id": "https://muskankumar.in/#person" },
           "author": { "@id": "https://muskankumar.in/#person" },
           "description": "Real-time collaborative project and innovation platform MVP built with Next.js, TypeScript, Django, and WebSockets."
@@ -117,10 +117,9 @@
           "@type": "Organization",
           "@id": "https://muskankumar.in/#enquebet-org",
           "name": "Enquebet",
-          "url": "https://enquebet.com",
+          "url": "https://github.com/muskan-kumar-ece/enquebet-mvp",
           "founder": { "@id": "https://muskankumar.in/#person" },
           "sameAs": [
-            "https://enquebet.com",
             "https://github.com/muskan-kumar-ece/enquebet-mvp"
           ]
         }
@@ -225,6 +224,39 @@
         .honeypot {
             position: absolute;
             left: -9999px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .contact-status {
+            margin-bottom: var(--space-md);
+            padding: 12px 16px;
+            border-radius: var(--radius-lg);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            display: none;
+        }
+
+        .contact-status.success {
+            display: block;
+            background: rgba(34, 197, 94, 0.14);
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            color: #4ade80;
+        }
+
+        .contact-status.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #f87171;
+        }
+
+        [data-theme="light"] .contact-status.success {
+            color: #15803d;
+        }
+
+        [data-theme="light"] .contact-status.error {
+            color: #b91c1c;
         }
     </style>
 
@@ -307,6 +339,9 @@
         </a>
     </div>
 
+    <!-- Main Content -->
+    <main id="main-content">
+
     <!-- Hero Section -->
     <section id="hero" class="section"
         style="min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding-top: 96px;">
@@ -346,7 +381,7 @@
                 <div class="portrait-container reveal-right"
                     style="display: flex; justify-content: center; align-items: center; position: relative;">
                     <div class="portrait-glow"></div>
-                    <img src="assets/images/muskankumar.png" alt="Muskan Kumar - ECE Undergraduate and Systems Builder"
+                    <img src="assets/images/muskankumar.webp" width="320" height="320" alt="Muskan Kumar - ECE Undergraduate and Systems Builder"
                         class="founder-portrait">
                 </div>
             </div>
@@ -370,8 +405,8 @@
                     <div class="stat-label">Yearly Commits</div>
                 </div>
                 <div class="card-glass stat-card reveal tilt-card" style="transition-delay: 300ms;">
-                    <div class="stat-value" data-target="12">12+</div>
-                    <div class="stat-label">Tech Articles</div>
+                    <div class="stat-value" data-target="3">3</div>
+                    <div class="stat-label">Published Blogs</div>
                 </div>
             </div>
         </div>
@@ -651,9 +686,10 @@
                 hours.</p>
 
             <div class="contact-form-container reveal" id="contact">
-                <form action="https://api.web3forms.com/submit" method="POST">
+                <form id="portfolio-contact-form" action="https://api.web3forms.com/submit" method="POST">
                     <input type="hidden" name="access_key" value="89ec225b-daec-4b68-a8be-7d413b287d8c">
                     <input type="hidden" name="redirect" value="https://web3forms.com/success">
+                    <input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
 
                     <div class="form-field">
                         <input type="text" name="name" id="name" placeholder=" " required>
@@ -675,7 +711,9 @@
                         <label for="message">Your Message</label>
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-lg magnetic-btn" style="width: 100%;">
+                    <div id="contact-status" class="contact-status" role="status" aria-live="polite"></div>
+
+                    <button type="submit" id="contact-submit-btn" class="btn btn-primary btn-lg magnetic-btn" style="width: 100%;">
                         <i data-lucide="send" style="width: 20px; height: 20px;"></i>
                         <span>Send Message</span>
                     </button>
@@ -683,6 +721,8 @@
             </div>
         </div>
     </section>
+
+    </main>
 
         <!-- Footer -->
     <footer class="footer">
@@ -717,7 +757,7 @@
 
                 <!-- Navigation Col -->
                 <div class="footer-col">
-                    <h5>Navigate</h5>
+                    <h2>Navigate</h2>
                     <ul class="footer-links">
                         <li><a href="index.html">Home</a></li>
                         <li><a href="identity.html">Identity</a></li>
@@ -730,7 +770,7 @@
 
                 <!-- More Col -->
                 <div class="footer-col">
-                    <h5>More</h5>
+                    <h2>More</h2>
                     <ul class="footer-links">
                         <li><a href="blog.html">Blog</a></li>
                         <li><a href="gallery.html">Gallery</a></li>
@@ -742,7 +782,7 @@
 
                 <!-- Contact Col -->
                 <div class="footer-col">
-                    <h5>Contact</h5>
+                    <h2>Contact</h2>
                     <a href="mailto:muskankumar7842@gmail.com" class="footer-contact-item">
                         <i data-lucide="mail" style="width:16px;height:16px;"></i>
                         muskankumar7842@gmail.com
@@ -755,9 +795,9 @@
                         <i data-lucide="linkedin" style="width:16px;height:16px;"></i>
                         muskan-kumar-ece
                     </a>
-                    <a href="https://enquebet.com" target="_blank" rel="noopener noreferrer" class="footer-contact-item">
-                        <i data-lucide="globe" style="width:16px;height:16px;"></i>
-                        enquebet.com
+                    <a href="https://orcid.org/0009-0004-1214-1094" target="_blank" rel="noopener noreferrer" class="footer-contact-item">
+                        <i data-lucide="book-open-check" style="width:16px;height:16px;"></i>
+                        ORCID: 0009-0004-1214-1094
                     </a>
                 </div>
 
@@ -824,6 +864,47 @@
           });
       })();
       lucide.createIcons();
+
+      (function initAsyncContactForm() {
+        const form = document.getElementById('portfolio-contact-form');
+        const statusEl = document.getElementById('contact-status');
+        const btn = document.getElementById('contact-submit-btn');
+        if (!form || !statusEl || !btn) return;
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          statusEl.className = 'contact-status';
+          statusEl.textContent = '';
+
+          const labelSpan = btn.querySelector('span');
+          const origLabel = labelSpan ? labelSpan.textContent : 'Send Message';
+          if (labelSpan) labelSpan.textContent = 'Sending...';
+          btn.disabled = true;
+
+          try {
+            const payload = new FormData(form);
+            const res = await fetch(form.action, {
+              method: 'POST',
+              body: payload,
+              headers: { 'Accept': 'application/json' }
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+              statusEl.className = 'contact-status success';
+              statusEl.textContent = 'Message sent successfully. I will reply within 24 hours.';
+              form.reset();
+            } else {
+              throw new Error(data.message || 'Submission failed');
+            }
+          } catch (err) {
+            statusEl.className = 'contact-status error';
+            statusEl.textContent = 'Could not submit right now. Please email muskankumar7842@gmail.com directly.';
+          } finally {
+            if (labelSpan) labelSpan.textContent = origLabel;
+            btn.disabled = false;
+          }
+        });
+      })();
     </script>
 </body>
 

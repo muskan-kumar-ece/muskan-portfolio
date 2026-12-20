@@ -5,6 +5,7 @@
     <!-- Primary Meta Tags -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
     <title>Blog | Muskan Kumar | Tech Articles, Tutorials &amp; Insights</title>
     <meta name="description"
         content="Read Muskan Kumar's blog on Full Stack Development, AI/ML, Embedded Systems, Electronics, and Startups. Deep technical guides and engineering notes.">
@@ -194,9 +195,20 @@
         }
 
         .filter-pill[aria-pressed="true"] {
-            background: var(--accent-primary);
+            background: #2563eb;
             color: #ffffff;
-            border-color: var(--accent-primary);
+            border-color: #2563eb;
+        }
+
+        [data-theme="light"] .blog-category-badge {
+            background: rgba(29, 78, 216, 0.1);
+            color: #1d4ed8;
+            border-color: rgba(29, 78, 216, 0.25);
+        }
+
+        [data-theme="light"] .blog-featured-label {
+            color: #0e7490;
+            font-weight: 700;
         }
 
         .blog-card {
@@ -411,6 +423,9 @@
         <div class="command-palette-results"></div>
     </div>
 
+    <!-- Main Content -->
+    <main id="main-content">
+
     <!-- Hero -->
     <section class="section blog-hero">
         <div class="container text-center">
@@ -424,6 +439,7 @@
     <!-- Blog Filter Toolbar & Grid -->
     <section class="section" style="padding-top: 0;">
         <div class="container">
+            <h2 class="sr-only">Published Articles</h2>
             <div class="blog-toolbar" aria-label="Filter articles">
                 <div class="blog-toolbar-top">
                     <div class="blog-search-box">
@@ -475,6 +491,8 @@
         </div>
     </section>
 
+    </main>
+
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
@@ -508,7 +526,7 @@
 
                 <!-- Navigation Col -->
                 <div class="footer-col">
-                    <h5>Navigate</h5>
+                    <h2>Navigate</h2>
                     <ul class="footer-links">
                         <li><a href="index.html">Home</a></li>
                         <li><a href="identity.html">Identity</a></li>
@@ -521,7 +539,7 @@
 
                 <!-- More Col -->
                 <div class="footer-col">
-                    <h5>More</h5>
+                    <h2>More</h2>
                     <ul class="footer-links">
                         <li><a href="blog.html">Blog</a></li>
                         <li><a href="gallery.html">Gallery</a></li>
@@ -533,7 +551,7 @@
 
                 <!-- Contact Col -->
                 <div class="footer-col">
-                    <h5>Contact</h5>
+                    <h2>Contact</h2>
                     <a href="mailto:muskankumar7842@gmail.com" class="footer-contact-item">
                         <i data-lucide="mail" style="width:16px;height:16px;"></i>
                         muskankumar7842@gmail.com
@@ -546,9 +564,9 @@
                         <i data-lucide="linkedin" style="width:16px;height:16px;"></i>
                         muskan-kumar-ece
                     </a>
-                    <a href="https://enquebet.com" target="_blank" rel="noopener noreferrer" class="footer-contact-item">
-                        <i data-lucide="globe" style="width:16px;height:16px;"></i>
-                        enquebet.com
+                    <a href="https://orcid.org/0009-0004-1214-1094" target="_blank" rel="noopener noreferrer" class="footer-contact-item">
+                        <i data-lucide="book-open-check" style="width:16px;height:16px;"></i>
+                        ORCID: 0009-0004-1214-1094
                     </a>
                 </div>
 
@@ -696,7 +714,7 @@
                     <span>${readTime}</span>
                     ${isFeatured ? '<span class="blog-featured-label">FEATURED</span>' : ''}
                   </div>
-                  <h2 class="blog-card-title">${title}</h2>
+                  <h3 class="blog-card-title">${title}</h3>
                   <p class="blog-card-excerpt">${desc}</p>
                   <div class="blog-card-footer">
                     <div class="blog-card-tags">${tagsHTML}</div>

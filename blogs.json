@@ -20,229 +20,12 @@
     "readTime": "11 min read",
     "readingTime": "11 min read",
     "status": "published",
-    "featured": false,
+    "featured": true,
     "url": "blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html",
     "articleUrl": "blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html",
     "relatedArticles": [
-      "blogs/home-page-walkthrough.html",
-      "blogs/identity-page-notes.html",
-      "blogs/ecosystem-page-review.html"
-    ]
-  },
-  {
-    "title": "Home Page Walkthrough: First Impression and Core Highlights",
-    "slug": "home-page-walkthrough",
-    "description": "A quick walkthrough of the homepage sections, layout choices, and the story they tell at first glance.",
-    "category": "Career",
-    "tags": [
-      "Homepage",
-      "Portfolio",
-      "UX"
-    ],
-    "author": "Muskan Kumar",
-    "date": "October 17, 2026",
-    "publishedAt": "2026-10-17",
-    "updatedAt": "2026-10-17",
-    "readTime": "5 min read",
-    "readingTime": "5 min read",
-    "status": "published",
-    "featured": true,
-    "url": "blogs/home-page-walkthrough.html",
-    "articleUrl": "blogs/home-page-walkthrough.html",
-    "relatedArticles": [
-      "blogs/learning-javascript.html"
-    ]
-  },
-  {
-    "title": "Identity Page Notes: Personal Brand and Positioning",
-    "slug": "identity-page-notes",
-    "description": "How the identity page presents the mission, values, and background in a focused and readable format.",
-    "category": "Career",
-    "tags": [
-      "Identity",
-      "Branding",
-      "Storytelling"
-    ],
-    "author": "Muskan Kumar",
-    "date": "October 17, 2026",
-    "publishedAt": "2026-10-17",
-    "updatedAt": "2026-10-17",
-    "readTime": "4 min read",
-    "readingTime": "4 min read",
-    "status": "published",
-    "featured": false,
-    "url": "blogs/identity-page-notes.html",
-    "articleUrl": "blogs/identity-page-notes.html",
-    "relatedArticles": [
-      "blogs/learning-javascript.html"
-    ]
-  },
-  {
-    "title": "Ecosystem Page Review: Projects and Product Direction",
-    "slug": "ecosystem-page-review",
-    "description": "A focused summary of the ecosystem page and how it communicates ongoing work and product thinking.",
-    "category": "Software",
-    "tags": [
-      "Projects",
-      "Ecosystem",
-      "Product"
-    ],
-    "author": "Muskan Kumar",
-    "date": "October 17, 2026",
-    "publishedAt": "2026-10-17",
-    "updatedAt": "2026-10-17",
-    "readTime": "6 min read",
-    "readingTime": "6 min read",
-    "status": "published",
-    "featured": false,
-    "url": "blogs/ecosystem-page-review.html",
-    "articleUrl": "blogs/ecosystem-page-review.html",
-    "relatedArticles": [
-      "blogs/learning-javascript.html"
-    ]
-  },
-  {
-    "title": "Proof Page Breakdown: Certifications and Achievements",
-    "slug": "proof-page-breakdown",
-    "description": "A short look at how the proof page builds credibility through concrete milestones and recognitions.",
-    "category": "Career",
-    "tags": [
-      "Proof",
-      "Credentials",
-      "Trust"
-    ],
-    "author": "Muskan Kumar",
-    "date": "October 17, 2026",
-    "publishedAt": "2026-10-17",
-    "updatedAt": "2026-10-17",
-    "readTime": "4 min read",
-    "readingTime": "4 min read",
-    "status": "published",
-    "featured": false,
-    "url": "blogs/proof-page-breakdown.html",
-    "articleUrl": "blogs/proof-page-breakdown.html",
-    "relatedArticles": [
-      "blogs/learning-javascript.html"
-    ]
-  },
-  {
-    "title": "Timeline Page Story: Journey Through Milestones",
-    "slug": "timeline-page-story",
-    "description": "How the timeline page structures growth, experience, and transitions in a clear progression.",
-    "category": "Career",
-    "tags": [
-      "Timeline",
-      "Career",
-      "Journey"
-    ],
-    "author": "Muskan Kumar",
-    "date": "October 17, 2026",
-    "publishedAt": "2026-10-17",
-    "updatedAt": "2026-10-17",
-    "readTime": "4 min read",
-    "readingTime": "4 min read",
-    "status": "published",
-    "featured": false,
-    "url": "blogs/timeline-page-story.html",
-    "articleUrl": "blogs/timeline-page-story.html",
-    "relatedArticles": [
-      "blogs/learning-javascript.html"
-    ]
-  },
-  {
-    "title": "Lab Page Insights: Experiments and Learning in Public",
-    "slug": "lab-page-insights",
-    "description": "A brief note on the lab page and how experiments communicate curiosity, speed, and technical range.",
-    "category": "Engineering",
-    "tags": [
-      "Lab",
-      "Experiments",
-      "Learning"
-    ],
-    "author": "Muskan Kumar",
-    "date": "October 17, 2026",
-    "publishedAt": "2026-10-17",
-    "updatedAt": "2026-10-17",
-    "readTime": "5 min read",
-    "readingTime": "5 min read",
-    "status": "published",
-    "featured": false,
-    "url": "blogs/lab-page-insights.html",
-    "articleUrl": "blogs/lab-page-insights.html",
-    "relatedArticles": [
-      "blogs/learning-javascript.html"
-    ]
-  },
-  {
-    "title": "Gallery Page Highlights: Visual Snapshot of the Journey",
-    "slug": "gallery-page-highlights",
-    "description": "A visual-first perspective on the gallery page and how it complements the rest of the portfolio.",
-    "category": "Career",
-    "tags": [
-      "Gallery",
-      "Visuals",
-      "Portfolio"
-    ],
-    "author": "Muskan Kumar",
-    "date": "October 17, 2026",
-    "publishedAt": "2026-10-17",
-    "updatedAt": "2026-10-17",
-    "readTime": "3 min read",
-    "readingTime": "3 min read",
-    "status": "published",
-    "featured": false,
-    "url": "blogs/gallery-page-highlights.html",
-    "articleUrl": "blogs/gallery-page-highlights.html",
-    "relatedArticles": [
-      "blogs/learning-javascript.html"
-    ]
-  },
-  {
-    "title": "Connect Page Guide: Building Meaningful Network Paths",
-    "slug": "connect-page-guide",
-    "description": "A quick guide to the connect page and how each contact path serves different collaboration goals.",
-    "category": "Career",
-    "tags": [
-      "Connect",
-      "Networking",
-      "Collaboration"
-    ],
-    "author": "Muskan Kumar",
-    "date": "October 17, 2026",
-    "publishedAt": "2026-10-17",
-    "updatedAt": "2026-10-17",
-    "readTime": "4 min read",
-    "readingTime": "4 min read",
-    "status": "published",
-    "featured": false,
-    "url": "blogs/connect-page-guide.html",
-    "articleUrl": "blogs/connect-page-guide.html",
-    "relatedArticles": [
-      "blogs/learning-javascript.html"
-    ]
-  },
-  {
-    "title": "Cortex IT Solution: SEO Improvement Checklist",
-    "slug": "cortex-seo-checklist",
-    "description": "A practical checklist to improve indexability, relevance, and conversions across Cortex IT Solution pages.",
-    "category": "Technology",
-    "tags": [
-      "SEO Checklist",
-      "Growth",
-      "Cortex IT Solution"
-    ],
-    "author": "Muskan Kumar",
-    "date": "October 17, 2026",
-    "publishedAt": "2026-10-17",
-    "updatedAt": "2026-10-17",
-    "readTime": "6 min read",
-    "readingTime": "6 min read",
-    "status": "published",
-    "featured": false,
-    "url": "blogs/cortex-seo-checklist.html",
-    "articleUrl": "blogs/cortex-seo-checklist.html",
-    "relatedArticles": [
-      "blogs/learning-javascript.html"
+      "blogs/learning-javascript.html",
+      "blogs/my-first-blog.html"
     ]
   },
   {
@@ -259,13 +42,14 @@
     "date": "June 30, 2026",
     "publishedAt": "2026-06-30",
     "updatedAt": "2026-06-30",
-    "readTime": "3 min read",
-    "readingTime": "3 min read",
+    "readTime": "2 min read",
+    "readingTime": "2 min read",
     "status": "published",
     "featured": false,
     "url": "blogs/learning-javascript.html",
     "articleUrl": "blogs/learning-javascript.html",
     "relatedArticles": [
+      "blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html",
       "blogs/my-first-blog.html"
     ]
   },
@@ -290,6 +74,7 @@
     "url": "blogs/my-first-blog.html",
     "articleUrl": "blogs/my-first-blog.html",
     "relatedArticles": [
+      "blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html",
       "blogs/learning-javascript.html"
     ]
   }

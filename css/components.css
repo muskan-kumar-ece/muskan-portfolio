@@ -346,7 +346,7 @@ body.menu-open {
 }
 
 .btn-primary {
-    background: var(--accent-gradient);
+    background: linear-gradient(135deg, #2563eb 0%, #6d28d9 100%);
     color: #ffffff;
     box-shadow: var(--glow-primary);
 }
@@ -650,11 +650,13 @@ body.menu-open {
 .tab {
     padding: var(--space-sm) var(--space-lg);
     font-size: var(--text-sm);
-    color: var(--text-muted);
+    font-weight: 500;
+    color: var(--text-secondary);
     background: transparent;
     border: none;
     border-radius: var(--radius-lg);
     cursor: pointer;
+    transition: all var(--transition-fast);
 }
 
 .tab:hover {
@@ -664,7 +666,7 @@ body.menu-open {
 
 .tab.active {
     color: #ffffff;
-    background: var(--accent-gradient);
+    background: linear-gradient(135deg, #2563eb 0%, #6d28d9 100%);
 }
 
 /* Footer */
@@ -703,17 +705,9 @@ body.menu-open {
     background: var(--accent-primary);
 }
 
-/* Preloader */
+/* Preloader disabled to avoid blocking FCP/LCP */
 .preloader {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: var(--bg-base);
-    z-index: 10000;
-    transition: opacity 0.5s ease, visibility 0.5s ease;
+    display: none !important;
 }
 
 .preloader.loaded {
@@ -877,6 +871,7 @@ body.menu-open {
     box-shadow: 0 8px 20px rgba(79, 140, 255, 0.3);
 }
 
+.footer-col h2,
 .footer-col h5 {
     font-size: var(--text-sm);
     font-weight: 700;
@@ -888,6 +883,7 @@ body.menu-open {
     padding-bottom: var(--space-sm);
 }
 
+.footer-col h2::after,
 .footer-col h5::after {
     content: '';
     position: absolute;

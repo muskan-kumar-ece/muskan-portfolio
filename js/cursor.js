@@ -1,186 +1,115 @@
 /* ============================================
-   MUSKAN KUMAR - CUSTOM CURSOR
+   MUSKAN KUMAR - CUSTOM CURSOR ACCENT
    ============================================ */
 
 class CustomCursor {
     constructor() {
-        // Don't show on touch devices
-        if ('ontouchstart' in window) return;
+        if (!window.matchMedia('(pointer: fine)').matches) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
         this.cursor = null;
-        this.cursorInner = null;
         this.cursorOuter = null;
-        this.mouseX = 0;
-        this.mouseY = 0;
-        this.innerX = 0;
-        this.innerY = 0;
-        this.outerX = 0;
-        this.outerY = 0;
+        this.mouseX = -100;
+        this.mouseY = -100;
+        this.outerX = -100;
+        this.outerY = -100;
+        this.rafId = null;
 
         this.init();
     }
 
     init() {
-        // Create cursor elements
         this.createCursor();
         this.bindEvents();
-        this.render();
     }
 
     createCursor() {
-        // Create container
         this.cursor = document.createElement('div');
         this.cursor.className = 'custom-cursor';
+        this.cursor.setAttribute('aria-hidden', 'true');
 
-        // Create inner dot
-        this.cursorInner = document.createElement('div');
-        this.cursorInner.className = 'cursor-inner';
-
-        // Create outer ring
         this.cursorOuter = document.createElement('div');
         this.cursorOuter.className = 'cursor-outer';
 
-        this.cursor.appendChild(this.cursorInner);
         this.cursor.appendChild(this.cursorOuter);
         document.body.appendChild(this.cursor);
 
-        // Add styles
-        this.addStyles();
-    }
-
-    addStyles() {
         const style = document.createElement('style');
         style.textContent = `
       .custom-cursor {
         pointer-events: none;
         position: fixed;
-        top: 0;
-        left: 0;
+        inset: 0;
         z-index: 9999;
-        mix-blend-mode: difference;
+        opacity: 0;
+        transition: opacity 0.2s ease;
       }
-      
-      .cursor-inner {
-        position: fixed;
-        width: 8px;
-        height: 8px;
-        background: #fff;
-        border-radius: 50%;
-        pointer-events: none;
-        transform: translate(-50%, -50%);
-        transition: width 0.2s, height 0.2s, background 0.2s;
-      }
-      
       .cursor-outer {
         position: fixed;
-        width: 40px;
-        height: 40px;
-        border: 1px solid rgba(255, 255, 255, 0.5);
+        width: 32px;
+        height: 32px;
+        border: 1.5px solid rgba(79, 140, 255, 0.5);
         border-radius: 50%;
         pointer-events: none;
         transform: translate(-50%, -50%);
-        transition: width 0.3s, height 0.3s, border 0.3s;
+        transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease;
       }
-      
-      .custom-cursor.hover .cursor-inner {
-        width: 12px;
-        height: 12px;
-        background: #4f8cff;
-      }
-      
       .custom-cursor.hover .cursor-outer {
-        width: 60px;
-        height: 60px;
-        border-color: #4f8cff;
+        width: 46px;
+        height: 46px;
+        border-color: #8b5cf6;
       }
-      
-      .custom-cursor.click .cursor-inner {
-        transform: translate(-50%, -50%) scale(0.8);
-      }
-      
       .custom-cursor.click .cursor-outer {
-        transform: translate(-50%, -50%) scale(0.9);
+        transform: translate(-50%, -50%) scale(0.85);
       }
-      
-      body {
-        cursor: none !important;
-      }
-      
-      a, button, input, textarea, select, [role="button"] {
-        cursor: none !important;
-      }
-      
       @media (max-width: 1024px) {
-        .custom-cursor {
-          display: none;
-        }
-        body, a, button, input, textarea, select {
-          cursor: auto !important;
-        }
+        .custom-cursor { display: none; }
       }
     `;
         document.head.appendChild(style);
     }
 
     bindEvents() {
-        // Track mouse position
+        const selector = 'a, button, input, textarea, select, [role="button"], .project-card, .social-card';
+
         document.addEventListener('mousemove', (e) => {
             this.mouseX = e.clientX;
             this.mouseY = e.clientY;
-        });
-
-        // Hover effect on interactive elements
-        const interactiveElements = document.querySelectorAll('a, button, input, textarea, select, [role="button"], .project-card, .social-card');
-
-        interactiveElements.forEach(el => {
-            el.addEventListener('mouseenter', () => {
-                this.cursor.classList.add('hover');
-            });
-
-            el.addEventListener('mouseleave', () => {
-                this.cursor.classList.remove('hover');
-            });
-        });
-
-        // Click effect
-        document.addEventListener('mousedown', () => {
-            this.cursor.classList.add('click');
-        });
-
-        document.addEventListener('mouseup', () => {
-            this.cursor.classList.remove('click');
-        });
-
-        // Hide when leaving window
-        document.addEventListener('mouseleave', () => {
-            this.cursor.style.opacity = '0';
-        });
-
-        document.addEventListener('mouseenter', () => {
             this.cursor.style.opacity = '1';
+            if (!this.rafId) {
+                this.rafId = requestAnimationFrame(() => this.render());
+            }
+        }, { passive: true });
+
+        document.addEventListener('mouseover', (e) => {
+            if (e.target.closest(selector)) this.cursor.classList.add('hover');
         });
+        document.addEventListener('mouseout', (e) => {
+            if (e.target.closest(selector)) this.cursor.classList.remove('hover');
+        });
+
+        document.addEventListener('mousedown', () => this.cursor.classList.add('click'));
+        document.addEventListener('mouseup', () => this.cursor.classList.remove('click'));
+        document.addEventListener('mouseleave', () => { this.cursor.style.opacity = '0'; });
     }
 
     render() {
-        // Smooth follow for inner cursor
-        this.innerX += (this.mouseX - this.innerX) * 0.2;
-        this.innerY += (this.mouseY - this.innerY) * 0.2;
-
-        // Slower follow for outer cursor
-        this.outerX += (this.mouseX - this.outerX) * 0.1;
-        this.outerY += (this.mouseY - this.outerY) * 0.1;
-
-        this.cursorInner.style.left = `${this.innerX}px`;
-        this.cursorInner.style.top = `${this.innerY}px`;
+        const dx = this.mouseX - this.outerX;
+        const dy = this.mouseY - this.outerY;
+        this.outerX += dx * 0.22;
+        this.outerY += dy * 0.22;
 
         this.cursorOuter.style.left = `${this.outerX}px`;
         this.cursorOuter.style.top = `${this.outerY}px`;
 
-        requestAnimationFrame(() => this.render());
+        if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
+            this.rafId = requestAnimationFrame(() => this.render());
+        } else {
+            this.rafId = null;
+        }
     }
 }
 
-// Initialize custom cursor
 document.addEventListener('DOMContentLoaded', () => {
     new CustomCursor();
 });
