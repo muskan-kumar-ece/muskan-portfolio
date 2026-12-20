@@ -9,32 +9,57 @@
 function initScrollReveal() {
     const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
 
+    const revealVisibleOrPassed = () => {
+        if (window.location.hash && window.location.hash.length > 1) {
+            try {
+                const target = document.querySelector(window.location.hash);
+                if (target) {
+                    if (target.classList.contains('reveal') || target.classList.contains('reveal-left') || target.classList.contains('reveal-right') || target.classList.contains('reveal-scale')) {
+                        target.classList.add('active');
+                    }
+                    target.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => el.classList.add('active'));
+                }
+            } catch (_) {}
+        }
+        revealElements.forEach(el => {
+            if (el.classList.contains('active')) return;
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight || rect.bottom <= window.innerHeight) {
+                el.classList.add('active');
+            }
+        });
+    };
+
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('active');
+                observer.unobserve(entry.target);
             }
         });
     }, {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
+        threshold: 0.05,
+        rootMargin: '0px 0px -20px 0px'
     });
 
     revealElements.forEach(el => observer.observe(el));
 
-    // Trigger already-visible elements immediately (e.g. above-the-fold on load)
-    revealElements.forEach(el => {
-        const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight) {
-            el.classList.add('active');
-        }
+    // Also reveal elements already above/in viewport on load or after anchor/fast scroll jumps
+    revealVisibleOrPassed();
+    requestAnimationFrame(revealVisibleOrPassed);
+    window.addEventListener('load', () => {
+        revealVisibleOrPassed();
+        setTimeout(revealVisibleOrPassed, 150);
     });
+    window.addEventListener('scroll', revealVisibleOrPassed, { passive: true });
+    window.addEventListener('hashchange', () => setTimeout(revealVisibleOrPassed, 120));
 }
 
 // ============================================
 // TILT CARD EFFECT
 // ============================================
 function initTiltCards() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const cards = document.querySelectorAll('.tilt-card');
 
     cards.forEach(card => {
@@ -62,6 +87,7 @@ function initTiltCards() {
 // MAGNETIC BUTTON EFFECT
 // ============================================
 function initMagneticButtons() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const buttons = document.querySelectorAll('.magnetic-btn');
 
     buttons.forEach(btn => {
@@ -128,14 +154,19 @@ function initTypingEffect() {
     const element = document.querySelector('.typing-container');
     if (!element) return;
 
-    const words = element.dataset.words?.split(',') || [
-        'Founder of Enquebet',
-        'Full Stack Engineer',
-        'AI Research Enthusiast',
-        'Building Products That Scale'
-    ];
+    const words = (element.dataset.words?.split(',') || [
+        'ECE Undergraduate @ MRCET',
+        'Edge AI & TinyML Builder',
+        'Computer Vision & Python Dev',
+        'Full-Stack Systems Engineer'
+    ]).map(w => w.trim()).filter(Boolean);
 
-    new TypeWriter(element, words, 2000);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        element.innerHTML = `<span class="typing-text">${words[0] || ''}</span>`;
+        return;
+    }
+
+    new TypeWriter(element, words, 2200);
 }
 
 // ============================================

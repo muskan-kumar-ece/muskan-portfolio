@@ -1,0 +1,50 @@
+# Muskan Kumar
+
+> Electronics and Communication Engineering (ECE) undergraduate at Malla Reddy College of Engineering & Technology (MRCET), Hyderabad (2024-2028), focused on Edge AI (TinyML), Computer Vision, PCB Design, Network Security, and Full-Stack Software Systems.
+
+## Identity & Links
+- Portfolio: https://muskankumar.in/
+- GitHub: https://github.com/muskan-kumar-ece
+- LinkedIn: https://www.linkedin.com/in/muskan-kumar-ece/
+- ORCID: https://orcid.org/0009-0004-1214-1094
+- Google Scholar: https://scholar.google.com/citations?hl=en&user=sYrv0GcAAAAJ
+- YouTube: https://www.youtube.com/@circuitguruji
+- X / Twitter: https://x.com/muskankumar7842
+- Email: muskankumar7842@gmail.com
+- Resume PDF: https://muskankumar.in/assets/Muskan_Kumar_Resume.pdf
+
+## Selected Engineering Work & Ventures
+- [LabOps](https://github.com/muskan-kumar-ece/labops): Python operations platform featuring deterministic inventory ledgers, procurement APIs, and modular workflow services.
+- [Network Traffic Intelligence Engine (NTIE)](https://github.com/muskan-kumar-ece/network-traffic-intelligence-engine): Deterministic PCAP packet inspection engine and rule-based cybersecurity risk scoring tool built in Python.
+- [Lane Change Violation Detection](https://github.com/muskan-kumar-ece/computer-vision-projects): Automated traffic video perception pipeline using Python, YOLO, and OpenCV.
+- [Enquebet](https://github.com/muskan-kumar-ece/enquebet-mvp): Real-time collaborative project and innovation platform MVP created and architected by Muskan Kumar (https://enquebet.com) using Next.js, TypeScript, Django, REST APIs, and WebSockets.
+- [Sandhi Memory Mapping Dataset](https://github.com/muskan-kumar-ece/sandhi-memory-mapping-dataset): Python toolchain producing RAG-ready structured JSON linguistic corpora.
+- [Venopai](https://github.com/muskan-kumar-ece/Venopai): TypeScript e-commerce storefront application.
+- [CertiVault](https://github.com/muskan-kumar-ece/certivault): TypeScript credential management prototype.
+- [Recallr](https://github.com/muskan-kumar-ece/Recallr-RN): Cross-platform mobile prototypes in React Native (TypeScript) and Flutter (Dart).
+
+## Education & Experience
+- **Malla Reddy College of Engineering & Technology (MRCET), Hyderabad** — B.Tech in Electronics & Communication Engineering (Sep 2024 – Aug 2028)
+- **VaultofCodes** — Web Development Intern (Jun 2025 – Jul 2025, Remote, AICTE-aligned virtual internship)
+- **The Masterminds Schools, Bachupally** — Public Relations Officer, Part-time (Mar 2024 – Aug 2024)
+
+## Certifications & Specializations
+- **Edge AI for Microcontrollers Specialization** — Edge Impulse / Coursera (Dec 2026, Credential ID: PNZAIVRHUV6L)
+- **Mastering PCB Design and Layout Specialization** — Coursera (Jul 2026, Credential ID: NXWQSTW29IOA)
+- **Altium Education PCB Basic Design Course**
+- **Electronic Arts Software Engineering Job Simulation (Forage)**
+- **McKinsey.org Forward Program**
+- **University of Pennsylvania English for Career Development (Coursera)**
+- **TCS iON Career Edge & Interview Skills**
+- **HP LIFE AI for Beginners & Business Communications**
+
+## Site Index
+- [Home](https://muskankumar.in/)
+- [Identity / About](https://muskankumar.in/identity.html)
+- [Engineering Ecosystem / Projects](https://muskankumar.in/ecosystem.html)
+- [Proof / Credentials](https://muskankumar.in/proof.html)
+- [Career Timeline](https://muskankumar.in/timeline.html)
+- [Lab & Experiments](https://muskankumar.in/lab.html)
+- [Technical Blog](https://muskankumar.in/blog.html)
+- [Gallery](https://muskankumar.in/gallery.html)
+- [Connect](https://muskankumar.in/connect.html)

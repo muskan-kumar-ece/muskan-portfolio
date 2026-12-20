@@ -408,10 +408,24 @@ img {
     box-shadow: var(--glow-primary);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
 
     .flagship-item,
-    .featured-item {
+    .featured-item,
+    .project-card.flagship {
+        grid-column: span 1;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .grid-cols-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .flagship-item,
+    .featured-item,
+    .project-card.flagship {
         grid-column: span 1;
     }
 }

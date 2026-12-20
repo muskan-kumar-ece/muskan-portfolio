@@ -62,56 +62,47 @@ function initMobileMenu() {
 
   if (!menuBtn || !menu) return;
 
+  function setMenuState(open) {
+    menuBtn.classList.toggle('active', open);
+    menuBtn.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('open', open);
+    document.body.classList.toggle('menu-open', open);
+    if (backdrop) {
+      backdrop.classList.toggle('active', open);
+    }
+  }
+
+  menuBtn.setAttribute('aria-expanded', 'false');
+
   // Toggle menu
   menuBtn.addEventListener('click', () => {
     const isOpen = menu.classList.contains('open');
-
-    menuBtn.classList.toggle('active');
-    menuBtn.classList.toggle('open');
-    menu.classList.toggle('open');
-    document.body.classList.toggle('menu-open');
-
-    // Toggle backdrop
-    if (backdrop) {
-      backdrop.classList.toggle('active');
-    }
+    setMenuState(!isOpen);
   });
 
   // Close menu on link click
   const links = menu.querySelectorAll('.navbar-link');
   links.forEach(link => {
-    link.addEventListener('click', () => {
-      menuBtn.classList.remove('active');
-      menuBtn.classList.remove('open');
-      menu.classList.remove('open');
-      document.body.classList.remove('menu-open');
-      if (backdrop) {
-        backdrop.classList.remove('active');
-      }
-    });
+    link.addEventListener('click', () => setMenuState(false));
   });
 
   // Close menu on backdrop click
   if (backdrop) {
-    backdrop.addEventListener('click', () => {
-      menuBtn.classList.remove('active');
-      menuBtn.classList.remove('open');
-      menu.classList.remove('open');
-      document.body.classList.remove('menu-open');
-      backdrop.classList.remove('active');
-    });
+    backdrop.addEventListener('click', () => setMenuState(false));
   }
+
+  // Close menu on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.classList.contains('open')) {
+      setMenuState(false);
+    }
+  });
 
   // Close menu on outside click (except backdrop)
   document.addEventListener('click', (e) => {
-    if (!menu.contains(e.target) && !menuBtn.contains(e.target) && !backdrop?.contains(e.target)) {
-      menuBtn.classList.remove('active');
-      menuBtn.classList.remove('open');
-      menu.classList.remove('open');
-      document.body.classList.remove('menu-open');
-      if (backdrop) {
-        backdrop.classList.remove('active');
-      }
+    if (menu.classList.contains('open') && !menu.contains(e.target) && !menuBtn.contains(e.target) && !backdrop?.contains(e.target)) {
+      setMenuState(false);
     }
   });
 }
@@ -131,27 +122,28 @@ function initScrollEffects() {
     }
   });
 
-  // Active nav link based on scroll
+  // Highlight in-page section nav links only when href targets a section hash on the same page
   const sections = document.querySelectorAll('section[id]');
   const navLinks = document.querySelectorAll('.navbar-link');
+  const hashNavLinks = [...navLinks].filter(link => (link.getAttribute('href') || '').startsWith('#'));
 
-  window.addEventListener('scroll', () => {
-    let current = '';
+  if (hashNavLinks.length > 0 && sections.length > 0) {
+    window.addEventListener('scroll', () => {
+      let current = '';
 
-    sections.forEach(section => {
-      const sectionTop = section.offsetTop - 100;
-      if (window.scrollY >= sectionTop) {
-        current = section.getAttribute('id');
-      }
-    });
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 100;
+        if (window.scrollY >= sectionTop) {
+          current = section.getAttribute('id') || '';
+        }
+      });
 
-    navLinks.forEach(link => {
-      link.classList.remove('active');
-      if (link.getAttribute('href')?.includes(current)) {
-        link.classList.add('active');
-      }
-    });
-  });
+      if (!current) return;
+      hashNavLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
+      });
+    }, { passive: true });
+  }
 }
 
 // ============================================
