@@ -1,5 +1,35 @@
 [
   {
+    "title": "RTOS Fundamentals: Tasks, Queues, Mutexes, and Priority Inversion Explained",
+    "slug": "rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained",
+    "description": "Master RTOS fundamentals including tasks, queues, mutexes, priority inversion, and scheduling algorithms for deterministic embedded real-time systems.",
+    "category": "Embedded",
+    "tags": [
+      "RTOS",
+      "embedded systems",
+      "task scheduling",
+      "priority inversion",
+      "mutexes",
+      "message queues",
+      "Cortex-M"
+    ],
+    "author": "Muskan Kumar",
+    "date": "December 22, 2026",
+    "publishedAt": "2026-12-22",
+    "updatedAt": "2026-12-22",
+    "readTime": "13 min read",
+    "readingTime": "13 min read",
+    "status": "published",
+    "featured": false,
+    "url": "blogs/rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained.html",
+    "articleUrl": "blogs/rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained.html",
+    "relatedArticles": [
+      "blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html",
+      "blogs/my-first-blog.html",
+      "blogs/learning-javascript.html"
+    ]
+  },
+  {
     "title": "Edge AI on Microcontrollers: How TinyML Is Changing Embedded Systems",
     "slug": "edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems",
     "description": "Explore TinyML on microcontrollers: model compression, CMSIS-NN, TFLite Micro, and low-power always-on inference for embedded systems.",

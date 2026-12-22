@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+    <title>RTOS Fundamentals: Tasks, Queues, Mutexes &amp; Priority Inversion | Muskan Kumar</title>
+    <meta name="description" content="Master RTOS fundamentals including tasks, queues, mutexes, priority inversion, and scheduling algorithms for deterministic embedded real-time systems.">
+    <meta name="keywords" content="RTOS, embedded systems, task scheduling, priority inversion, mutexes, message queues, Cortex-M">
+    <meta name="author" content="Muskan Kumar">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://muskankumar.in/blogs/rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained.html">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://muskankumar.in/blogs/rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained.html">
+    <meta property="og:title" content="RTOS Fundamentals: Tasks, Queues, Mutexes &amp; Priority Inversion | Muskan Kumar">
+    <meta property="og:description" content="Learn RTOS primitives, scheduling algorithms, and priority inversion for deterministic embedded real-time systems. Essential reading for firmware engineers.">
+    <meta property="og:image" content="https://muskankumar.in/assets/images/og-cover.png">
+    <meta property="og:site_name" content="Muskan Kumar">
+    <meta property="article:published_time" content="2026-12-22">
+    <meta property="article:modified_time" content="2026-12-22">
+    <meta property="article:section" content="Embedded">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://muskankumar.in/blogs/rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained.html">
+    <meta name="twitter:title" content="RTOS Fundamentals: Tasks, Queues, Mutexes &amp; Priority Inversion | Muskan Kumar">
+    <meta name="twitter:description" content="Learn RTOS primitives, scheduling algorithms, and priority inversion for deterministic embedded real-time systems. Essential reading for firmware engineers.">
+    <meta name="twitter:image" content="https://muskankumar.in/assets/images/og-cover.png">
+    <meta name="twitter:creator" content="@muskankumar7842">
+
+    <!-- Structured Data (BlogPosting + BreadcrumbList) -->
+    <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "RTOS Fundamentals: Tasks, Queues, Mutexes, and Priority Inversion Explained",
+    "description": "Master RTOS fundamentals including tasks, queues, mutexes, priority inversion, and scheduling algorithms for deterministic embedded real-time systems.",
+    "author": {
+      "@type": "Person",
+      "name": "Muskan Kumar",
+      "url": "https://muskankumar.in"
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "Muskan Kumar"
+    },
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "articleSection": "Embedded",
+    "url": "https://muskankumar.in/blogs/rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained.html",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://muskankumar.in/blogs/rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained.html"
+    },
+    "keywords": "RTOS, embedded systems, task scheduling, priority inversion, mutexes, message queues, Cortex-M"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://muskankumar.in/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Blog",
+        "item": "https://muskankumar.in/blog.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "RTOS Fundamentals: Tasks, Queues, Mutexes, and Priority Inversion Explained",
+        "item": "https://muskankumar.in/blogs/rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained.html"
+      }
+    ]
+  }
+]
+</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="../css/responsive-global.css">
+    <link rel="stylesheet" href="../css/blog-post.css">
+</head>
+<body>
+    <div class="reading-progress-track" aria-hidden="true">
+        <div class="reading-progress-bar" id="reading-progress"></div>
+    </div>
+
+    <div class="preloader">
+        <div class="preloader-logo">MK</div>
+        <div class="preloader-bar"><div class="preloader-progress"></div></div>
+    </div>
+
+    <canvas id="particles-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;"></canvas>
+    <div class="gradient-mesh"></div>
+    <div class="menu-backdrop"></div>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="../index.html" class="navbar-logo"><span>MK</span></a>
+            <ul class="navbar-menu">
+                <li><a href="../index.html" class="navbar-link">Home</a></li>
+                <li><a href="../identity.html" class="navbar-link">Identity</a></li>
+                <li><a href="../ecosystem.html" class="navbar-link">Ecosystem</a></li>
+                <li><a href="../proof.html" class="navbar-link">Proof</a></li>
+                <li><a href="../timeline.html" class="navbar-link">Timeline</a></li>
+                <li><a href="../lab.html" class="navbar-link">Lab</a></li>
+                <li><a href="../blog.html" class="navbar-link active">Blog</a></li>
+                <li><a href="../gallery.html" class="navbar-link">Gallery</a></li>
+                <li><a href="../connect.html" class="navbar-link">Connect</a></li>
+            </ul>
+            <div class="navbar-actions">
+                <button class="theme-toggle" aria-label="Toggle theme"></button>
+                <button class="mobile-menu-btn" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="command-palette-backdrop"></div>
+    <div class="command-palette">
+        <input type="text" class="command-palette-input" placeholder="Type a command or search... (Ctrl+K)">
+        <div class="command-palette-results"></div>
+    </div>
+
+    <main class="article-shell">
+        <div class="container article-container">
+            <div class="article-layout">
+                <article class="article-main">
+                    <!-- Breadcrumb -->
+                    <nav class="article-breadcrumb" aria-label="Breadcrumb">
+                        <a href="../index.html">Home</a>
+                        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                        <a href="../blog.html">Blog</a>
+                        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                        <span class="breadcrumb-current">RTOS Fundamentals: Tasks, Queues, Mutexes, and Priority Inversion Explained</span>
+                    </nav>
+
+                    <!-- Meta header -->
+                    <header class="article-header">
+                        <div class="article-meta-row">
+                            <span class="article-category-badge">Embedded</span>
+                            <time class="article-meta-item" datetime="2026-12-22">December 22, 2026</time>
+                            <span class="article-meta-sep" aria-hidden="true">&middot;</span>
+                            <span class="article-meta-item">13 min read</span>
+                            <button type="button" class="article-share-btn" id="copy-article-link" aria-label="Copy article link">
+                                <i data-lucide="link" style="width:14px;height:14px;"></i>
+                                <span>Copy link</span>
+                            </button>
+                        </div>
+
+                        <h1 class="article-title">RTOS Fundamentals: Tasks, Queues, Mutexes, and Priority Inversion Explained</h1>
+
+                        <p class="article-lead">Master RTOS fundamentals including tasks, queues, mutexes, priority inversion, and scheduling algorithms for deterministic embedded real-time systems.</p>
+                    </header>
+
+                    <!-- Mobile / Tablet Collapsible TOC -->
+                    <details class="article-toc-mobile" id="toc-mobile" hidden>
+                        <summary>
+                            <span>On this page</span>
+                            <i data-lucide="chevron-down" style="width:16px;height:16px;"></i>
+                        </summary>
+                        <nav aria-label="Article table of contents">
+                            <ul class="toc-list" id="toc-list-mobile"></ul>
+                        </nav>
+                    </details>
+
+                    <!-- Article body -->
+                    <div class="blog-content" id="article-body">
+                        <h2>RTOS Fundamentals: Tasks, Queues, Mutexes, and Priority Inversion Explained</h2>
+
+<p>The core engineering bottleneck in embedded real-time systems is not raw CPU clock speed, but deterministic execution under shared-resource contention. On a single-core microcontroller running motor control, sensor fusion, or CAN communication, a single missed deadline can propagate into unsafe physical behavior. RTOS primitives&mdash;tasks, queues, mutexes, and priority-inversion protocols&mdash;exist to convert unpredictable bare-metal super-loops into schedulable, analyzable workloads.</p>
+
+<p>Under the hood, an RTOS scheduler maintains a Task Control Block (TCB) for every thread, tracking state (Ready, Running, Blocked, Suspended), priority, and stack pointer. A periodic timer interrupt&mdash;typically the SysTick on ARM Cortex-M&mdash;triggers the scheduler; PendSV performs the actual context switch, saving and restoring CPU registers (R0&ndash;R12, LR, PC, xPSR) to each task&rsquo;s stack. Queues move data between tasks using head/tail indices and blocking send/receive calls, while mutexes serialize access to shared peripherals such as I2C or UART. Unlike binary semaphores, mutexes carry ownership and support priority inheritance to bound priority inversion, where a low-priority task holding a mutex blocks a high-priority task indefinitely because a medium-priority task preempts the holder.</p>
+
+<p>Hardware constraints dominate the design. Each task consumes dedicated SRAM for its stack (often 256 bytes to 8 KB) plus TCB overhead, limiting task counts on low-end MCUs. Power budgeting requires tickless idle and deep-sleep entry between timer ticks, while accelerators such as DMA offload peripheral transfers so queues can be filled without CPU intervention. Standards such as IEC 61508 and ISO 26262 demand schedulability analysis; rate-monotonic and earliest-deadline-first (EDF) policies provide the mathematical basis, with EDF optimal on preemptive uniprocessors at total utilization less than or equal to one. Harmonic-period scheduling further simplifies offline time-triggered layouts and creates guaranteed recurring idle intervals, while IEEE-tested RTOS+ event-handling patterns show how to integrate runtime sporadic messages with static schedules.</p>
+
+<p>Common misconceptions inflate risk. An RTOS does not make code &ldquo;faster&rdquo;&mdash;it introduces context-switch overhead and interrupt latency that bare-metal code avoids. What it buys you is predictability: bounded response times, analyzable worst-case execution paths, and mechanical sympathy with the hardware memory map. The rest of this post walks through the four primitives, shows where they break, and demonstrates how to engineer around the failure modes.</p>
+
+<h2>The Task Model: TCBs, States, and the SysTick Heartbeat</h2>
+
+<p>An RTOS task is not a POSIX thread or a Linux process. It is a lightweight execution context represented by a Task Control Block. On ARM Cortex-M, the TCB typically lives in a dedicated RAM structure and contains the saved stack pointer, task priority, entry-point address, current state, and a blocked delay tick counter. When the SysTick interrupt fires, the scheduler invokes PendSV, which pushes R0 through R12, LR, PC, and xPSR onto the outgoing task&rsquo;s stack, reads the TCB stack-pointer field, switches to the incoming task&rsquo;s stack pointer, and pops the register set back into the CPU.</p>
+
+<p>This mechanism means every task needs its own stack region. On a Cortex-M4 with 128 KB of SRAM, allocating 1 KB stacks to ten tasks consumes 10 KB before you add TCB structures, queue storage, and heap metadata. Stack overflow is a silent killer: if a task writes past its stack limit, it corrupts the TCB of the next task in memory or the queue control block, producing hard faults that only appear under load. Many production ports wrap each task stack with a watermark pattern and check it during context switch, trading a few cycles for deterministic fault detection.</p>
+
+<h3>Task States and Scheduling Transitions</h3>
+
+<p>The scheduler maintains tasks in a small state machine:</p>
+
+<ul>
+<li><strong>Ready</strong>: The task is eligible to run but is not currently executing.</li>
+<li><strong>Running</strong>: The task owns the CPU core.</li>
+<li><strong>Blocked</strong>: The task is waiting for a queue, mutex, event flag, or a delay to expire.</li>
+<li><strong>Suspended</strong>: The task is paused indefinitely by another task or itself.</li>
+</ul>
+
+<p>Transitions are driven by interrupts and API calls. When a task calls <code>vTaskDelay</code>, it moves from Running to Blocked and the scheduler selects the highest-priority Ready task. When an ISR posts to a queue that unblocks a higher-priority task, the ISR yields on exit, causing an immediate context switch rather than waiting for the next SysTick. This preemptive model is what gives RTOS systems their deterministic response, but it also means shared data structures must be protected at every access point.</p>
+
+<h2>Queues: Inter-Task Communication and Buffering</h2>
+
+<p>Queues are the primary vehicle for moving data between tasks and between ISRs and tasks. A queue control block holds a pointer to a storage array, a length, an item size, a head index, a tail index, a count of items currently stored, and lists of tasks blocked on send or receive. When Task A calls a send operation, the RTOS copies the payload into the queue storage at the tail index, advances the tail modulo length, increments the count, and unblocks the highest-priority task waiting on receive.</p>
+
+<p>Blocking semantics matter deeply for timing analysis. If Task A posts to a full queue and chooses a blocking send with a timeout, it moves to Blocked and yields the CPU. If Task B receives from that queue before the timeout expires, Task A is unblocked and returned to the Ready list. If the timeout expires first, Task A returns an error code and continues. Non-blocking sends return immediately with a fail status if the queue is full, which is useful in ISR contexts where blocking is illegal because an ISR cannot yield to another task in the middle of interrupt execution.</p>
+
+<p>DMA integration changes the performance equation. Instead of the CPU copying each sensor sample byte-by-byte into a queue, a DMA controller can write directly into a circular buffer in SRAM. A task then reads from that buffer and publishes pointers or indices into an RTOS queue. This reduces CPU load and bus contention on the AHB matrix, particularly on multi-master Cortex-M systems where the CPU and DMA compete for SRAM access. The trade-off is cache coherency: if your MCU has a data cache, you must invalidate or clean cache lines around DMA regions, or the task may read stale SRAM.</p>
+
+<p>A common anti-pattern is using a queue as a mailbox for large structures. Copying a 256-byte struct through a queue on every 1 ms tick burns cycles and SRAM bandwidth. The better pattern is to queue a small handle or index, while the large payload lives in a static double buffer that the consumer tasks access directly, protected by a mutex when necessary.</p>
+
+<h2>Mutexes, Ownership, and Priority Inversion</h2>
+
+<p>A binary semaphore signals availability; a mutex asserts ownership. That distinction is not pedantic. When Task L (low priority) acquires a mutex protecting a shared I2C peripheral, then Task H (high priority) attempts the same mutex, Task H blocks. Without priority inheritance, Task L continues at low priority. If Task M (medium priority) becomes Ready, it preempts Task L, even though Task L holds the resource Task H needs. Task H remains blocked until Task L finishes its critical section and releases the mutex. If Task M runs for a long time, Task H&rsquo;s deadline is missed. This is priority inversion: a high-priority task is indirectly blocked by a medium-priority task that does not even share the mutex.</p>
+
+<p>Priority inheritance solves this by temporarily boosting Task L&rsquo;s priority to match Task H&rsquo;s while Task L holds the mutex. Task M can no longer preempt Task L, so Task L runs to completion of the critical section, releases the mutex, and reverts to its original priority. Task H then acquires the mutex and proceeds. The inversion window is bounded to the duration of Task L&rsquo;s critical section plus one context switch, which is analyzable for worst-case response time.</p>
+
+<p>Ownership also prevents accidental release by a task that did not acquire the mutex. Some RTOS implementations assert or return an error if a task calls release on a mutex it does not own, catching bugs that would otherwise corrupt shared state silently. Recursive mutexes allow the same task to acquire the mutex multiple times, incrementing a count, and require an equal number of releases before other tasks can acquire it. This is useful for layered driver code but complicates timing analysis because the critical section length becomes data-dependent.</p>
+
+<h2>Comparison Table: RTOS Synchronization Primitives</h2>
+
+<table>
+<thead>
+<tr>
+<th>Primitive</th><th>Ownership</th><th>Priority Inheritance</th><th>Typical Use Case</th><th>Risk if Misused</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Binary Semaphore</td>
+<td>No</td>
+<td>No</td>
+<td>ISR-to-task signaling, event notification</td>
+<td>Unbounded priority inversion</td>
+</tr>
+<tr>
+<td>Mutex</td>
+<td>Yes</td>
+<td>Yes (optional)</td>
+<td>Shared peripheral access, shared memory structures</td>
+<td>Deadlock if nested incorrectly</td>
+</tr>
+<tr>
+<td>Counting Semaphore</td>
+<td>No</td>
+<td>No</td>
+<td>Resource pool management, buffer slot counting</td>
+<td>Lost wakeups, over-posting</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>Inter-task data transfer, ISR-to-task messaging</td>
+<td>Buffer overflow, priority inversion on full queue</td>
+</tr>
+<tr>
+<td>Event Groups</td>
+<td>No</td>
+<td>No</td>
+<td>Multi-event synchronization, task rendezvous</td>
+<td>Race conditions on bit checks</td>
+</tr>
+</table>
+
+<h2>Rate-Monotonic and Earliest-Deadline-First Scheduling</h2>
+
+<p>Fixed-priority preemptive scheduling assigns each task a static priority, typically by rate-monotonic ordering: shorter period equals higher priority. This is intuitive and easy to implement in a TCB-based scheduler, but it is not optimal. A task set can be schedulable under EDF while missing deadlines under rate-monotonic priority assignment.</p>
+
+<p>Earliest-deadline-first scheduling is dynamic: at every scheduling point, the Ready task with the absolute nearest deadline runs next. EDF is optimal on preemptive uniprocessors, meaning if any algorithm can schedule a task set, EDF can, provided total CPU utilization is less than or equal to one. Utilization is computed as the sum of each task&rsquo;s worst-case execution time divided by its period. For harmonic periods&mdash;where each period is an integer multiple of the shortest period&mdash;rate-monotonic scheduling can achieve full utilization as well, and the schedule repeats cleanly, creating guaranteed idle intervals that can be used for low-priority background work or deep sleep.</p>
+
+<p>The practical constraint is worst-case execution time (WCET). EDF assumes you know each task&rsquo;s maximum runtime. On a microcontroller with flash wait-states, branch prediction, and cache, measuring WCET requires static analysis or instrumented execution on the actual silicon. If your WCET estimate is optimistic, EDF&rsquo;s optimality is theoretical, not physical.</p>
+
+<h2>Real-World Failure: The Mars Pathfinder Priority Inversion</h2>
+
+<p>The most famous priority-inversion incident occurred on Mars Pathfinder in 1997. The spacecraft experienced repeated system resets. Root cause analysis traced the fault to a shared information bus protected by a mutex. A low-priority meteorological task held the mutex while writing data. A high-priority task needing the bus blocked. A medium-priority communications task preempted the meteorological task, preventing it from releasing the mutex. The high-priority task remained blocked, a watchdog timer expired, and the system rebooted.</p>
+
+<p>The fix was priority inheritance, enabled via a VxWorks configuration flag. The incident is a canonical case study because it shows that priority inversion is not a classroom abstraction. It happens on real silicon, under real flight software, with physical consequences. For embedded engineers, the lesson is to audit every mutex for inversion chains, measure critical-section lengths, and enable priority inheritance by default in production RTOS configurations.</p>
+
+<h2>Implementation: A Cortex-M RTOS Task and Queue Example</h2>
+
+<p>The following snippet shows a simplified RTOS-style task set for a sensor fusion application. One task reads an accelerometer over I2C, publishes samples to a queue, and a second task consumes those samples for tilt calculation. A mutex guards the I2C peripheral so no other task can initiate a transfer mid-frame.</p>
+
+<pre><code>
+/* Sensor fusion example: queue + mutex pattern for Cortex-M RTOS */
+
+#define I2C_MUTEX_MAX_WAIT   pdMS_TO_TICKS(50)
+#define SAMPLE_QUEUE_LEN     8
+#define SAMPLE_QUEUE_ITEM    sizeof(int16_t[3])
+
+static QueueHandle_t accel_queue;
+static SemaphoreHandle_t i2c_mutex;
+
+/* Producer: reads accelerometer at fixed rate, posts to queue */
+void vAccelProducerTask(void *pvParameters)
+{
+    int16_t sample[3];
+    TickType_t xLastWakeTime = xTaskGetTickCount();
+
+    for (;;)
+    {
+        /* Block until next 10 ms period boundary */
+        vTaskDelayUntil(&amp;xLastWakeTime, pdMS_TO_TICKS(10));
+
+        /* Acquire I2C bus with priority inheritance */
+        if (xSemaphoreTake(i2c_mutex, I2C_MUTEX_MAX_WAIT) == pdTRUE)
+        {
+            if (i2c_read_accel(sample) == I2C_OK)
+            {
+                /* Non-blocking send: drop sample if consumer is behind */
+                xQueueSend(accel_queue, sample, 0);
+            }
+            xSemaphoreGive(i2c_mutex);
+        }
+    }
+}
+
+/* Consumer: processes latest sample, runs at higher priority */
+void vTiltConsumerTask(void *pvParameters)
+{
+    int16_t sample[3];
+
+    for (;;)
+    {
+        /* Block indefinitely for data; yields CPU while waiting */
+        if (xQueueReceive(accel_queue, sample, portMAX_DELAY) == pdTRUE)
+        {
+            float tilt = compute_tilt(sample);
+            apply_motor_compensation(tilt);
+        }
+    }
+}
+
+/* Initialization: called before scheduler starts */
+void rtos_sensor_init(void)
+{
+    accel_queue = xQueueCreate(SAMPLE_QUEUE_LEN, SAMPLE_QUEUE_ITEM);
+    i2c_mutex   = xSemaphoreCreateMutex();
+
+    xTaskCreate(vAccelProducerTask, "Accel", 512, NULL, 2, NULL);
+    xTaskCreate(vTiltConsumerTask,  "Tilt",  512, NULL, 4, NULL);
+}
+</code></pre>
+
+<p>Key details in this pattern: the producer uses a blocking mutex acquire with a timeout so it cannot stall forever if the mutex holder is stuck. The queue send is non-blocking (timeout zero) because dropping a stale accelerometer sample is preferable to blocking the producer and delaying the next I2C frame. The consumer blocks indefinitely on the queue; while blocked it consumes zero CPU cycles, and the scheduler can select other Ready tasks or enter idle sleep. Notice that the consumer does not touch the I2C mutex: it only processes data already copied into SRAM, keeping the critical section short and bounding priority inversion.</p>
+
+<h2>Memory, Timing, and Power Constraints</h2>
+
+<p>Each task stack and TCB is statically or dynamically allocated from the RTOS heap. On a Cortex-M0 with 16 KB of SRAM, you may fit only three to four tasks before heap exhaustion. Stack size must be tuned per task: a task that calls printf or deep driver stacks needs 2 KB to 4 KB, while a simple toggle task may fit in 256 bytes. Static stack analysis tools can estimate worst-case usage by call-graph walking, but interrupts consume stack on top of the interrupted task, so you must add interrupt stack headroom.</p>
+
+<p>Timer tick frequency is a design knob. A 1 kHz SysTick gives 1 ms resolution but wakes the CPU every millisecond, preventing deep sleep. A tickless idle mode stops the timer between tasks and programs a compare value for the next scheduled wakeup, extending battery life at the cost of scheduler complexity. DMA further reduces active power by moving peripheral data without CPU involvement, but DMA bus mastering can delay CPU instruction fetches on shared SRAM buses, slightly inflating WCET.</p>
+
+<h2>Engineering FAQ</h2>
+
+<h3>Can I use a binary semaphore instead of a mutex for shared peripherals?</h3>
+<p>Technically yes, but it is unsafe for this use case. Semaphores have no ownership concept, so any task or ISR can release a semaphore it did not acquire. More importantly, semaphores do not support priority inheritance, leaving your high-priority task exposed to unbounded priority inversion. Use a mutex for shared peripherals and data structures.</p>
+
+<h3>What happens if two tasks need two mutexes at the same time?</h3>
+<p>You risk deadlock. If Task A holds Mutex 1 and waits for Mutex 2, while Task B holds Mutex 2 and waits for Mutex 1, neither progresses. The standard mitigation is lock ordering: always acquire mutexes in the same global order, or use a single higher-level mutex that guards the composite operation.</p>
+
+<h3>Does an RTOS make my system faster?</h3>
+<p>No. Context switches, SysTick interrupts, and queue copies add overhead. An RTOS makes timing predictable and modular, not faster. If you have a single trivial task and no shared resources, a bare-metal super-loop is more efficient.</p>
+
+<h2>Conclusion</h2>
+
+<p>RTOS primitives are not magic. Tasks are stacks and TCBs scheduled by timer interrupts. Queues are bounded buffers with head and tail indices. Mutexes are owned locks with optional priority inheritance. Together they turn concurrent embedded code from a debugging nightmare into an analyzable scheduling problem. The engineering judgment lies in choosing stack sizes, bounding critical sections, ordering locks, and knowing when a simple super-loop is the better choice. For Muskan Kumar&rsquo;s portfolio, this material demonstrates both systems-level thinking and hands-on embedded implementation. To see how these primitives apply to modern sensor workloads, read about Edge AI on Microcontrollers, and explore more hardware experiments in the Lab.</p>
+                    </div>
+
+                    <!-- Sources -->
+                    
+            <section class="article-sources" aria-label="Sources and References">
+                <h3>Sources &amp; References</h3>
+                <ol class="sources-list">
+                    <li><a href="https://arxiv.org/abs/2612.33530v1" target="_blank" rel="noopener noreferrer nofollow">Scheduling periodic tasks with harmonic periods and processing times on parallel resources - ArXiv</a> <span class="source-publisher">(ArXiv / Cornell University)</span></li>
+                    <li><a href="https://doi.org/10.1109/ccece.2004.1349696" target="_blank" rel="noopener noreferrer nofollow">Implementing task scheduling and event handling in RTOS+</a> <span class="source-publisher">(IEEE)</span></li>
+                    <li><a href="https://en.wikipedia.org/wiki/Earliest_deadline_first_scheduling" target="_blank" rel="noopener noreferrer nofollow">Earliest deadline first scheduling - Wikipedia</a> <span class="source-publisher">(Wikipedia)</span></li>
+                </ol>
+            </section>
+
+                    <!-- Related articles -->
+                    
+            <section class="article-related" aria-label="Related Reading">
+                <h3>Related Reading</h3>
+                <div class="related-grid">
+                    
+                    <a href="../blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html" class="related-card">
+                        <span class="related-card-kicker">AI</span>
+                        <span class="related-card-title">Edge AI on Microcontrollers: How TinyML Is Changing Embedded Systems</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../blogs/my-first-blog.html" class="related-card">
+                        <span class="related-card-kicker">Career</span>
+                        <span class="related-card-title">My First Blog</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../blogs/learning-javascript.html" class="related-card">
+                        <span class="related-card-kicker">Software</span>
+                        <span class="related-card-title">Learning JavaScript Fetch &amp; JSON</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../lab.html" class="related-card">
+                        <span class="related-card-kicker">Portfolio</span>
+                        <span class="related-card-title">Hardware &amp; AI Experiments in the Lab</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../ecosystem.html" class="related-card">
+                        <span class="related-card-kicker">Portfolio</span>
+                        <span class="related-card-title">Production Systems &amp; Projects Ecosystem</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+            </section>
+
+                    <!-- Tags -->
+                    <div class="article-tags-row" aria-label="Article tags">
+                        <span class="chip article-tag-chip">RTOS</span>
+                <span class="chip article-tag-chip">embedded systems</span>
+                <span class="chip article-tag-chip">task scheduling</span>
+                <span class="chip article-tag-chip">priority inversion</span>
+                <span class="chip article-tag-chip">mutexes</span>
+                <span class="chip article-tag-chip">message queues</span>
+                <span class="chip article-tag-chip">Cortex-M</span>
+                    </div>
+
+                    <!-- Author Bio Card -->
+                    <aside class="article-author-card" aria-label="About the author">
+                        <div class="author-avatar" aria-hidden="true">MK</div>
+                        <div class="author-details">
+                            <div class="author-name-row">
+                                <strong>Muskan Kumar</strong>
+                                <span class="author-role">ECE Engineer &amp; Builder</span>
+                            </div>
+                            <p>Writing about embedded systems, edge AI, electronics engineering, and full-stack architecture.</p>
+                        </div>
+                    </aside>
+
+                    <!-- Back link -->
+                    <div class="article-back-row">
+                        <a href="../blog.html" class="btn btn-secondary">
+                            <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+                            Back to Blog
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Desktop Sticky Table of Contents -->
+                <aside class="article-toc-sidebar" id="toc-sidebar" aria-label="Table of contents" hidden>
+                    <div class="toc-card">
+                        <h2 class="toc-heading">On this page</h2>
+                        <nav aria-label="Section navigation">
+                            <ul class="toc-list" id="toc-list-desktop"></ul>
+                        </nav>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <a href="../index.html" class="footer-logo">MK</a>
+                    <p>ECE Undergraduate @ MRCET | Edge AI, Computer Vision &amp; Full-Stack Systems Builder.</p>
+                    <div class="footer-social-icons">
+                        <a href="https://github.com/muskan-kumar-ece" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="GitHub"><i data-lucide="github" style="width:18px;height:18px;"></i></a>
+                        <a href="https://www.linkedin.com/in/muskan-kumar-ece/" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="LinkedIn"><i data-lucide="linkedin" style="width:18px;height:18px;"></i></a>
+                        <a href="https://x.com/muskankumar7842" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="X / Twitter"><i data-lucide="twitter" style="width:18px;height:18px;"></i></a>
+                        <a href="https://www.instagram.com/muskan_kumar._" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="Instagram"><i data-lucide="instagram" style="width:18px;height:18px;"></i></a>
+                        <a href="https://www.youtube.com/@circuitguruji" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="YouTube"><i data-lucide="youtube" style="width:18px;height:18px;"></i></a>
+                        <a href="mailto:muskankumar7842@gmail.com" class="footer-social-icon" aria-label="Email"><i data-lucide="mail" style="width:18px;height:18px;"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h2>Navigate</h2>
+                    <ul class="footer-links">
+                        <li><a href="../index.html">Home</a></li>
+                        <li><a href="../identity.html">Identity</a></li>
+                        <li><a href="../ecosystem.html">Ecosystem</a></li>
+                        <li><a href="../proof.html">Proof</a></li>
+                        <li><a href="../timeline.html">Timeline</a></li>
+                        <li><a href="../lab.html">Lab</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h2>More</h2>
+                    <ul class="footer-links">
+                        <li><a href="../blog.html">Blog</a></li>
+                        <li><a href="../gallery.html">Gallery</a></li>
+                        <li><a href="../connect.html">Connect</a></li>
+                        <li><a href="../assets/Muskan_Kumar_Resume.pdf" download>Resume</a></li>
+                        <li><a href="https://scholar.google.com/citations?hl=en&user=sYrv0GcAAAAJ" target="_blank" rel="noopener noreferrer">Research</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h2>Contact</h2>
+                    <a href="mailto:muskankumar7842@gmail.com" class="footer-contact-item"><i data-lucide="mail" style="width:16px;height:16px;"></i>muskankumar7842@gmail.com</a>
+                    <a href="https://github.com/muskan-kumar-ece" target="_blank" rel="noopener noreferrer" class="footer-contact-item"><i data-lucide="github" style="width:16px;height:16px;"></i>muskan-kumar-ece</a>
+                    <a href="https://www.linkedin.com/in/muskan-kumar-ece/" target="_blank" rel="noopener noreferrer" class="footer-contact-item"><i data-lucide="linkedin" style="width:16px;height:16px;"></i>muskan-kumar-ece</a>
+                    <a href="https://orcid.org/0009-0004-1214-1094" target="_blank" rel="noopener noreferrer" class="footer-contact-item"><i data-lucide="book-open-check" style="width:16px;height:16px;"></i>ORCID: 0009-0004-1214-1094</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copyright">&copy; 2026 <span>Muskan Kumar</span>. All rights reserved. Built with passion &amp; code.</p>
+                <ul class="footer-bottom-links">
+                    <li><a href="../sitemap.xml">Sitemap</a></li>
+                    <li><a href="../robots.txt">Robots</a></li>
+                </ul>
+                <button class="back-to-top" aria-label="Back to top"><i data-lucide="arrow-up" style="width:18px;height:18px;"></i></button>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/particles.js"></script>
+    <script src="../js/cursor.js"></script>
+    <script src="../js/effects.js"></script>
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <script>
+      (function initArticleReader() {
+        const body = document.getElementById('article-body');
+        if (!body) return;
+
+        // 1. Wrap tables in horizontal scroll containers for mobile safety
+        body.querySelectorAll('table').forEach(table => {
+          if (table.parentElement?.classList.contains('table-scroll-wrap')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'table-scroll-wrap';
+          table.parentNode.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
+
+        // 2. Enhance <pre><code> blocks with header + working Copy button
+        body.querySelectorAll('pre').forEach(pre => {
+          if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+          const codeEl = pre.querySelector('code');
+          const langMatch = (codeEl?.className || '').match(/language-([a-z0-9]+)/i);
+          const label = langMatch ? langMatch[1].toUpperCase() : 'CODE';
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'code-block-wrapper';
+
+          const header = document.createElement('div');
+          header.className = 'code-block-header';
+          header.innerHTML = `<span class="code-lang">${label}</span><button type="button" class="code-copy-btn" aria-label="Copy code snippet">Copy</button>`;
+
+          const copyBtn = header.querySelector('.code-copy-btn');
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText((codeEl || pre).textContent || '');
+              copyBtn.textContent = 'Copied';
+              copyBtn.classList.add('copied');
+              setTimeout(() => {
+                copyBtn.textContent = 'Copy';
+                copyBtn.classList.remove('copied');
+              }, 1800);
+            } catch (_) {}
+          });
+
+          pre.parentNode.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
+        });
+
+        // 3. Build Sticky Desktop TOC + Mobile Collapsible TOC from H2 headings
+        const headings = [...body.querySelectorAll('h2')];
+        const desktopSidebar = document.getElementById('toc-sidebar');
+        const desktopList = document.getElementById('toc-list-desktop');
+        const mobileToc = document.getElementById('toc-mobile');
+        const mobileList = document.getElementById('toc-list-mobile');
+
+        if (headings.length >= 2 && desktopList && mobileList) {
+          headings.forEach((h, idx) => {
+            if (!h.id) {
+              const slug = h.textContent.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
+              h.id = slug || `section-${idx + 1}`;
+            }
+            const itemHtml = `<li><a href="#${h.id}" class="toc-link">${h.textContent.trim()}</a></li>`;
+            desktopList.insertAdjacentHTML('beforeend', itemHtml);
+            mobileList.insertAdjacentHTML('beforeend', itemHtml);
+          });
+
+          desktopSidebar?.removeAttribute('hidden');
+          mobileToc?.removeAttribute('hidden');
+
+          const tocLinks = [...desktopList.querySelectorAll('.toc-link')];
+          const setActive = (id) => {
+            tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+          };
+
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) setActive(entry.target.id);
+            });
+          }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+          headings.forEach(h => io.observe(h));
+        }
+
+        // 4. Share / Copy Article Link button
+        const shareBtn = document.getElementById('copy-article-link');
+        shareBtn?.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            const label = shareBtn.querySelector('span');
+            if (label) label.textContent = 'Copied';
+            setTimeout(() => { if (label) label.textContent = 'Copy link'; }, 1800);
+          } catch (_) {}
+        });
+
+        // 5. Reading Progress Indicator (throttled via requestAnimationFrame)
+        const progressEl = document.getElementById('reading-progress');
+        if (progressEl) {
+          let ticking = false;
+          const updateProgress = () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+            progressEl.style.transform = `scaleX(${ratio})`;
+            ticking = false;
+          };
+          window.addEventListener('scroll', () => {
+            if (!ticking) {
+              requestAnimationFrame(updateProgress);
+              ticking = true;
+            }
+          }, { passive: true });
+          updateProgress();
+        }
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      })();
+    </script>
+</body>
+</html>
