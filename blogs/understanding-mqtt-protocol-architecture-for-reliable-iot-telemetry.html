@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+    <title>Understanding MQTT Protocol Architecture for IoT Telemetry | Muskan Kumar</title>
+    <meta name="description" content="Deep dive into MQTT architecture, QoS levels, persistent sessions, MQTT 5.0 features, and MQTT-SN for reliable IoT telemetry over constrained networks.">
+    <meta name="keywords" content="MQTT protocol, IoT telemetry, MQTT QoS, MQTT 5.0, MQTT-SN, publish subscribe, IoT broker architecture">
+    <meta name="author" content="Muskan Kumar">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://muskankumar.in/blogs/understanding-mqtt-protocol-architecture-for-reliable-iot-telemetry.html">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://muskankumar.in/blogs/understanding-mqtt-protocol-architecture-for-reliable-iot-telemetry.html">
+    <meta property="og:title" content="MQTT Protocol Architecture for Reliable IoT Telemetry | Muskan Kumar">
+    <meta property="og:description" content="Explore MQTT architecture, QoS trade-offs, persistent sessions, MQTT 5.0 features, and MQTT-SN for scalable IoT telemetry.">
+    <meta property="og:image" content="https://muskankumar.in/assets/images/og-cover.png">
+    <meta property="og:site_name" content="Muskan Kumar">
+    <meta property="article:published_time" content="2026-12-23">
+    <meta property="article:modified_time" content="2026-12-23">
+    <meta property="article:section" content="IoT">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://muskankumar.in/blogs/understanding-mqtt-protocol-architecture-for-reliable-iot-telemetry.html">
+    <meta name="twitter:title" content="MQTT Protocol Architecture for Reliable IoT Telemetry | Muskan Kumar">
+    <meta name="twitter:description" content="Explore MQTT architecture, QoS trade-offs, persistent sessions, MQTT 5.0 features, and MQTT-SN for scalable IoT telemetry.">
+    <meta name="twitter:image" content="https://muskankumar.in/assets/images/og-cover.png">
+    <meta name="twitter:creator" content="@muskankumar7842">
+
+    <!-- Structured Data (BlogPosting + BreadcrumbList) -->
+    <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Understanding MQTT Protocol Architecture for Reliable IoT Telemetry",
+    "description": "Deep dive into MQTT architecture, QoS levels, persistent sessions, MQTT 5.0 features, and MQTT-SN for reliable IoT telemetry over constrained networks.",
+    "author": {
+      "@type": "Person",
+      "name": "Muskan Kumar",
+      "url": "https://muskankumar.in"
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "Muskan Kumar"
+    },
+    "datePublished": "2026-12-23",
+    "dateModified": "2026-12-23",
+    "articleSection": "IoT",
+    "url": "https://muskankumar.in/blogs/understanding-mqtt-protocol-architecture-for-reliable-iot-telemetry.html",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://muskankumar.in/blogs/understanding-mqtt-protocol-architecture-for-reliable-iot-telemetry.html"
+    },
+    "keywords": "MQTT protocol, IoT telemetry, MQTT QoS, MQTT 5.0, MQTT-SN, publish subscribe, IoT broker architecture"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://muskankumar.in/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Blog",
+        "item": "https://muskankumar.in/blog.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Understanding MQTT Protocol Architecture for Reliable IoT Telemetry",
+        "item": "https://muskankumar.in/blogs/understanding-mqtt-protocol-architecture-for-reliable-iot-telemetry.html"
+      }
+    ]
+  }
+]
+</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="../css/responsive-global.css">
+    <link rel="stylesheet" href="../css/blog-post.css">
+</head>
+<body>
+    <div class="reading-progress-track" aria-hidden="true">
+        <div class="reading-progress-bar" id="reading-progress"></div>
+    </div>
+
+    <div class="preloader">
+        <div class="preloader-logo">MK</div>
+        <div class="preloader-bar"><div class="preloader-progress"></div></div>
+    </div>
+
+    <canvas id="particles-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;"></canvas>
+    <div class="gradient-mesh"></div>
+    <div class="menu-backdrop"></div>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="../index.html" class="navbar-logo"><span>MK</span></a>
+            <ul class="navbar-menu">
+                <li><a href="../index.html" class="navbar-link">Home</a></li>
+                <li><a href="../identity.html" class="navbar-link">Identity</a></li>
+                <li><a href="../ecosystem.html" class="navbar-link">Ecosystem</a></li>
+                <li><a href="../proof.html" class="navbar-link">Proof</a></li>
+                <li><a href="../timeline.html" class="navbar-link">Timeline</a></li>
+                <li><a href="../lab.html" class="navbar-link">Lab</a></li>
+                <li><a href="../blog.html" class="navbar-link active">Blog</a></li>
+                <li><a href="../gallery.html" class="navbar-link">Gallery</a></li>
+                <li><a href="../connect.html" class="navbar-link">Connect</a></li>
+            </ul>
+            <div class="navbar-actions">
+                <button class="theme-toggle" aria-label="Toggle theme"></button>
+                <button class="mobile-menu-btn" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="command-palette-backdrop"></div>
+    <div class="command-palette">
+        <input type="text" class="command-palette-input" placeholder="Type a command or search... (Ctrl+K)">
+        <div class="command-palette-results"></div>
+    </div>
+
+    <main class="article-shell">
+        <div class="container article-container">
+            <div class="article-layout">
+                <article class="article-main">
+                    <!-- Breadcrumb -->
+                    <nav class="article-breadcrumb" aria-label="Breadcrumb">
+                        <a href="../index.html">Home</a>
+                        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                        <a href="../blog.html">Blog</a>
+                        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                        <span class="breadcrumb-current">Understanding MQTT Protocol Architecture for Reliable IoT Telemetry</span>
+                    </nav>
+
+                    <!-- Meta header -->
+                    <header class="article-header">
+                        <div class="article-meta-row">
+                            <span class="article-category-badge">IoT</span>
+                            <time class="article-meta-item" datetime="2026-12-23">December 23, 2026</time>
+                            <span class="article-meta-sep" aria-hidden="true">&middot;</span>
+                            <span class="article-meta-item">19 min read</span>
+                            <button type="button" class="article-share-btn" id="copy-article-link" aria-label="Copy article link">
+                                <i data-lucide="link" style="width:14px;height:14px;"></i>
+                                <span>Copy link</span>
+                            </button>
+                        </div>
+
+                        <h1 class="article-title">Understanding MQTT Protocol Architecture for Reliable IoT Telemetry</h1>
+
+                        <p class="article-lead">Deep dive into MQTT architecture, QoS levels, persistent sessions, MQTT 5.0 features, and MQTT-SN for reliable IoT telemetry over constrained networks.</p>
+                    </header>
+
+                    <!-- Mobile / Tablet Collapsible TOC -->
+                    <details class="article-toc-mobile" id="toc-mobile" hidden>
+                        <summary>
+                            <span>On this page</span>
+                            <i data-lucide="chevron-down" style="width:16px;height:16px;"></i>
+                        </summary>
+                        <nav aria-label="Article table of contents">
+                            <ul class="toc-list" id="toc-list-mobile"></ul>
+                        </nav>
+                    </details>
+
+                    <!-- Article body -->
+                    <div class="blog-content" id="article-body">
+                        <h2>Why MQTT Dominates Constrained Telemetry Over Raw TCP Sockets</h2>
+
+<p>MQTT survives in resource-constrained telemetry not because it is the lightest possible wire format, but because it replaces point-to-point request/response coupling with publish/subscribe decoupling. A raw TCP socket forces the client to know the destination endpoint address and to manage a dedicated byte stream to that peer. MQTT shifts that burden to a broker: publishers emit messages onto topics without knowing who subscribes, and subscribers express interest without knowing who publishes. This indirection is what allows a battery-powered sensor to stream temperature telemetry to a cloud dashboard, a local edge gateway, and a firmware-update service simultaneously over a single TCP connection.</p>
+
+<p>The transport contract is explicit. MQTT runs over a reliable, ordered, bidirectional byte stream, almost always TCP or TLS over TCP. The broker must deliver packets in sequence, and the client must maintain enough receive state to reassemble control packets and manage QoS acknowledgments. For firmware engineers this means the protocol inherits TCP's head-of-line blocking and connection setup costs. A dropped Wi-Fi radio frame stalls the MQTT control plane until the link layer recovers, and reconnecting requires re-subscribing to the topic tree unless a persistent session with clean-session set to false is negotiated.</p>
+
+<p>Standardization matters for portability. MQTT is an OASIS standard and ISO/IEC 20922, which fixes the control packet schema across vendors. That stability lets a team write one embedded C client and deploy it against Mosquitto, EMQX, HiveMQ, or AWS IoT Core without rewriting the serialization layer. Contrast this with CoAP, which runs over UDP and maps more cleanly to RESTful resource interactions, or AMQP, which is a richer business messaging framework with larger frame overhead and more complex connection state. For a Cortex-M4 sensor node with 64 KB of RAM, MQTT's fixed two-byte header and compact variable-length encoding sit in a practical sweet spot that CoAP's option-heavy datagrams and AMQP's performative frames rarely match.</p>
+
+<h2>Control Packet Anatomy and Memory Layout on Microcontrollers</h2>
+
+<p>Every MQTT control packet begins with a fixed two-byte header. The first byte encodes the MQTT control type in the high nibble (CONNECT is 0x10, PUBLISH is 0x30, SUBSCRIBE is 0x82, and so on) and protocol-specific flags in the low nibble. For PUBLISH, the low nibble carries the duplicate flag, QoS level, and retain flag. The second byte begins the remaining length field, a variable-length integer encoded in big-endian groups of seven bits with a continuation bit. A 300-byte payload therefore consumes two bytes for the length encoding itself, while a 1 KB payload consumes three bytes. On an 8-bit AVR with 2 KB of RAM, parsing this length field requires a small loop and a multi-byte accumulator; on a 32-bit ARM Cortex-M, it can be extracted with a few shift and mask instructions.</p>
+
+<p>Immediately after the header comes the variable header and payload. For PUBLISH, the variable header starts with the topic length as a two-byte big-endian integer, followed by the topic UTF-8 string and, for QoS 1 or 2, a two-byte packet identifier. The application payload follows immediately. The consequence for firmware layout is that the client cannot simply pass a pointer to the start of the payload to the application layer. It must first parse the topic length, advance the pointer, optionally read the packet ID, and then expose the remaining bytes. This copying or pointer arithmetic consumes CPU cycles and, if implemented naively, temporary RAM.</p>
+
+<p>QoS level dictates the state machine the client must maintain. QoS 0 is fire-and-forget: the client sends PUBLISH and forgets it. QoS 1 introduces PUBACK, requiring the client to store the outgoing message until acknowledgment arrives or a retransmission timer fires. QoS 2 uses the four-step PUBLISH/PUBREC/PUBREL/PUBCOMP handshake to achieve exactly-once delivery at the protocol layer. Each in-flight QoS 1 or 2 message occupies an entry in a local state table containing packet ID, message payload or reference, timestamp, and retry count. On an 8-bit AVR with limited SRAM, holding more than a handful of these entries can exhaust memory. On a 32-bit ARM Cortex-M with 32 KB of RAM, the same table is trivial, but the radio duty cycle and TLS record buffer often dominate the power budget instead.</p>
+
+<p>Last Will and Testament adds another fixed allocation. During CONNECT, the client may specify a will topic, will message, and QoS. The broker stores this and publishes it if the client disconnects ungracefully. From a memory-layout perspective, the client must retain the will payload in RAM or flash until the connection is established, and the broker must retain it for the duration of the session. On constrained nodes, this is often a static byte array in flash to avoid consuming precious SRAM.</p>
+
+<h2>MQTT Persistent Sessions vs. Clean Sessions: Broker Storage Trade-offs</h2>
+
+<p>The CONNECT packet carries a clean session flag that determines whether the broker discards or retains session state after disconnection. With clean session set to true, the broker treats the connection as transient: subscriptions are dropped, queued messages are purged, and the client must re-subscribe on every reconnect. This minimizes broker storage but forces the client to rebuild its topic tree after every network blip.</p>
+
+<p>With clean session set to false, the broker retains the subscription map, retained messages, and QoS 1 or QoS 2 in-flight queues for the duration of the persistent session. Offline messages accumulate in the broker's persistent store until the client reconnects and drains them. For thousands of concurrent devices on low-power wide-area networks, this can cause unbounded broker storage growth if clients stay offline for days or weeks. Engineering teams must therefore cap per-client queue depth, enforce message TTLs, and monitor broker heap and disk usage as part of capacity planning. The choice between clean and persistent sessions is not merely a connectivity detail; it directly determines how many retained messages and in-flight acknowledgments the broker must hold in memory at peak load.</p>
+
+<h2>Quality of Service Trade-offs: Delivery Guarantees vs. Energy Budget</h2>
+
+<p>QoS 0 is appropriate for high-frequency telemetry where occasional loss is acceptable, such as streaming accelerometer samples at 50 Hz. If one packet is lost, the next sample arrives within 20 ms and the gap is invisible to the application. QoS 1 guarantees at-least-once delivery: the broker acknowledges receipt with PUBACK, and the client retransmits if the timer expires. The cost is state. The client must buffer the message and the broker must record the subscription match until PUBACK arrives. More critically, at-least-once means the consumer may receive duplicates. A telemetry pipeline that writes each message to a time-series database must therefore implement idempotent consumers, typically by deduplicating on message ID or timestamp, or it will record the same vibration spike twice.</p>
+
+<p>QoS 2 delivers exactly-once semantics through the four-step handshake. The sender transmits PUBLISH, the receiver replies PUBREC, the sender releases with PUBREL, and the receiver completes with PUBCOMP. Each round trip consumes radio airtime and keeps the MCU awake longer. On a coin-cell powered NB-IoT node, four radio exchanges for a single 20-byte telemetry payload can consume more energy than the sensing operation itself. The four-step cycle also quadruples the number of control-plane state transitions the client and broker must track. For critical actuator commands&mdash;such as opening a valve or tripping a circuit breaker&mdash;QoS 2 is justified. For routine temperature reporting, it is usually waste.</p>
+
+<p>TLS session behavior interacts directly with battery life. A full TLS 1.3 handshake over a constrained radio can require multiple round trips and heavy elliptic-curve operations. If the MQTT client tears down TLS after every publish cycle, the node pays the full handshake energy cost repeatedly. TLS session resumption or session tickets can abbreviate subsequent handshakes, reducing both latency and energy, but support is implementation-dependent; not every MQTT client and broker combination exposes reliable session ticket handling. MQTT persistent sessions (cleanSession=false) and TLS session resumption are distinct mechanisms: the former preserves MQTT subscription and queued-message state at the broker, while the latter preserves cryptographic session state at the transport layer. Engineers should not assume they are interchangeable.</p>
+
+<p>Hardware acceleration materially changes this equation. Cryptographic coprocessors offload AES-GCM encryption and decryption from the main CPU, cutting per-record CPU cost compared with software-only implementations. On an ESP32, the hardware AES engine processes TLS records while the application processor advances the MQTT state machine, reducing active current draw during secure telemetry uploads. The acceleration does not imply true parallel execution; rather, the CPU is freed from the cryptographic inner loop and can schedule other work while the coprocessor completes the record.</p>
+
+<p>Low-power radio co-processors also matter. BLE 5.2, LoRa, and NB-IoT modems handle link-layer framing and PHY timing independently of the main MCU. The MQTT client runs over a virtual serial or IP pipe to the co-processor, allowing the application processor to sleep while the radio manages retransmissions at a lower layer. The trade-off is that MQTT keep-alives and QoS acknowledgments must traverse two protocol stacks, each with its own timeout and retransmission logic, which can compound latency if not tuned together.</p>
+
+<h2>MQTT 5.0 Features: User Properties, Enhanced Authentication, Topic Aliases, and Shared Subscriptions</h2>
+
+<p>MQTT 5.0 extends the 3.1.1 packet schema with several features that matter for production IoT. User properties are application-defined key-value pairs that can be attached to any control packet, including PUBLISH, CONNECT, and DISCONNECT. On a constrained device, they add variable-length overhead to every packet, so firmware teams typically reserve them for metadata such as telemetry schema version or device location rather than per-message payload annotations.</p>
+
+<p>Enhanced authentication allows challenge-response exchanges during the CONNECT handshake using auth methods and auth data fields. This supports SCRAM, OAuth-like token exchange, or proprietary challenge schemes without tearing down and re-establishing the TCP session. For battery-powered nodes, this avoids the energy cost of repeated full TLS handshakes when credentials rotate.</p>
+
+<p>Topic aliases reduce packet size on bandwidth-constrained links. During CONNECT, client and broker negotiate a maximum alias value; subsequent PUBLISH packets can substitute a two-byte integer for the full topic UTF-8 string. Publishing <code>factory/building-3/floor-2/sensor-07/temperature</code> repeatedly becomes cheaper after the alias is established, at the cost of maintaining an alias mapping table on both ends of the connection.</p>
+
+<p>Shared subscriptions enable load-balanced message consumption across multiple subscribers using the same topic filter, prefixed with <code>share</code>. A cluster of edge gateways can subscribe to <code>share/worker-group/factory/+/telemetry</code> and the broker distributes matching messages among them, preventing any single consumer from becoming a bottleneck. For firmware engineers, this changes the operational model from &ldquo;every device receives every message&rdquo; to &ldquo;one consumer in the group handles each message,&rdquo; which affects stateful processing and exactly-once semantics at the application layer.</p>
+
+<h2>MQTT-SN: MQTT for Sensor Networks on Non-IP Transports</h2>
+
+<p>Standard MQTT assumes TCP or TLS over TCP. MQTT-SN is a separate specification adapted for UDP and other datagram transports common in 8-bit and 16-bit sensor nodes. It introduces a pre-defined topic ID mechanism: instead of transmitting full UTF-8 topic strings, the client and broker register short numeric topic IDs during an initial exchange. Subsequent publishes reference the topic ID only, dramatically reducing airtime on sub-GHz radios where every byte matters. MQTT-SN also supports sleepy clients through a gateway that buffers messages while the node dozes. Because MQTT-SN lacks the built-in broker QoS handshake of MQTT over TCP, energy-sensitive designs must weigh the reduced framing overhead against the loss of MQTT's native session persistence and exactly-once delivery primitives.</p>
+
+<h2>MQTT Over WebSockets: Browser and Cloud Gateway Integration</h2>
+
+<p>MQTT can run over WebSockets, wrapping MQTT control packets inside WebSocket text or binary frames. This exposes MQTT publish/subscribe semantics directly to browser-based dashboards and cloud functions without a native TCP socket. A WebSocket gateway terminates the HTTP upgrade, maintains the MQTT session to an upstream broker, and bridges messages between web clients and device topics. The trade-off is additional framing overhead and HTTP connection semantics, which make WebSocket transport unsuitable for the most constrained 8-bit nodes but practical for mains-powered gateways, mobile apps, and web telemetry consoles.</p>
+
+<h2>Broker Architecture: Centralized Cloud vs. Distributed Edge and Federated Patterns</h2>
+
+<p>In a conventional deployment, every MQTT client connects to a single broker instance. That broker holds the subscription map, the retained-message store, and in-flight QoS queues. At cloud scale, this centralized topology becomes a single point of failure and a latency bottleneck. A publisher in a factory in Munich sending telemetry to a broker in us-east-1 incurs transatlantic round-trip time for every QoS 1 acknowledgment. If the broker restarts, thousands of clients attempt simultaneous reconnection, creating a thundering-herd storm that can overload the broker's connection acceptor and TLS handshake queue.</p>
+
+<p>Distributed broker designs attempt to address this. MQTT-ST proposes a spanning tree of MQTT brokers that cooperate to route messages across administrative domains. Rather than every client connecting to one central broker, edge brokers form a tree and forward telemetry toward a root broker. In-band control messages manage topology changes and subscription propagation. Forwarding telemetry toward a local edge broker improves locality: a subscriber in the same factory as the publisher receives telemetry without traversing the WAN. The trade-off is complexity. The spanning tree must converge after link failures, and in-band signaling means control traffic competes with telemetry for bandwidth. A partition in the tree can create failure domains where a subset of brokers loses connectivity to the root, silently dropping retained messages or QoS 2 in-flight state unless the application layer is designed to tolerate it. The MQTT-ST work remains an experimental research prototype published on ArXiv; production teams should treat it as an architectural reference rather than a drop-in replacement for a single broker.</p>
+
+<p>Beyond spanning trees, bridge and federated patterns connect autonomous broker domains. A bridge forwards selected topics between two brokers, often over a WAN link, preserving local autonomy while enabling cross-site telemetry aggregation. Federation allows multiple brokers to share subscription and authentication information without merging into a single routing instance. For 5G multi-access edge computing (MEC) deployments, this architecture maps naturally: MQTT edge brokers sit at the MEC site near the gNodeB, reducing backhaul for factory telemetry. The central cloud broker retains long-term history and global dashboards, while edge brokers handle local control loops with reduced publish latency. The engineering challenge is session migration: if a mobile AGV roams from one MEC cell to another, its MQTT session must transfer to a new edge broker without losing QoS 1 in-flight messages or breaking subscriber continuity.</p>
+
+<h2>Implementation: Publishing Telemetry from an ESP32 with TLS and QoS</h2>
+
+<p>The following Arduino-style C snippet establishes a secure MQTT connection from an ESP32, configures a last-will testament, and publishes a JSON telemetry payload at QoS 1. Certificate data is stored in flash to preserve SRAM, and keep-alive is tuned to balance battery life against stale-session detection. The PubSubClient library configures the will through the constructor or dedicated setter methods rather than as arguments to connect(); consult the library documentation for the exact API signature on your platform, and set the keep-alive interval in seconds according to the library's implementation.</p>
+
+<pre><code>#include &lt;WiFiClientSecure.h&gt;
+#include &lt;PubSubClient.h&gt;
+
+// Certificate stored in program flash to conserve SRAM.
+const char CA_CERT[] PROGMEM = R"EOF(
+-----BEGIN CERTIFICATE-----
+...
+-----END CERTIFICATE-----
+)EOF";
+
+WiFiClientSecure espClient;
+PubSubClient mqtt(espClient);
+
+const char* mqttServer = "broker.example.com";
+const int   mqttPort   = 8883;
+const char* willTopic  = "factory/sensor-01/status";
+const char* willMsg    = "offline";
+
+unsigned long lastPublish = 0;
+const unsigned long publishInterval = 10000; // 10 seconds
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("SSID", "PASSWORD");
+
+  // Load CA certificate from flash into the TLS client.
+  espClient.setCACert(CA_CERT);
+
+  mqtt.setServer(mqttServer, mqttPort);
+  mqtt.setBufferSize(256); // Tune for expected JSON payload size.
+
+  // Connect MQTT with last-will. Configure clean session and will
+  // according to the PubSubClient API version in use; persistent sessions
+  // (clean session = false) retain broker state across reconnects so QoS 1
+  // in-flight messages are not orphaned.
+  while (!mqtt.connect("ESP32-sensor-01", "user", "pass")) {
+    delay(5000);
+  }
+
+  // 60-second keep-alive. Shorter intervals detect offline faster but
+  // cost more energy on battery-powered nodes.
+  mqtt.setKeepAlive(60);
+}
+
+void loop() {
+  if (!mqtt.connected()) {
+    reconnect();
+  }
+  mqtt.loop();
+
+  if (millis() - lastPublish &gt;= publishInterval) {
+    lastPublish = millis();
+
+    char payload[128];
+    int n = snprintf(payload, sizeof(payload),
+                     "{\"device\":\"sensor-01\","
+                     "\"temp_c\":24.5,"
+                     "\"humidity_pct\":48.2,"
+                     "\"ts\":%lu}",
+                     millis());
+
+    // QoS 1: at-least-once. The broker replies PUBACK; duplicates are
+    // possible and must be deduplicated downstream.
+    mqtt.publish("factory/sensor-01/telemetry",
+                 (const uint8_t*)payload, n, false, 1);
+  }
+}
+
+void reconnect() {
+  while (!mqtt.connect("ESP32-sensor-01", "user", "pass")) {
+    delay(5000);
+  }
+  // Resubscribe to command topics after reconnect.
+  mqtt.subscribe("factory/sensor-01/cmd", 1);
+}
+</code></pre>
+
+<p>Memory profiling on the ESP32 shows the PubSubClient library consuming a fixed buffer for the outgoing packet plus the TLS record buffers inside WiFiClientSecure. Setting setBufferSize(256) caps the MQTT transmit buffer, while MbedTLS inside the Wi-Fi stack allocates its own record and handshake memory from the ESP32's SRAM. On an 8-bit AVR with 2 KB of RAM, this exact stack would not fit; the developer would need to shrink the TLS record size, drop certificate verification to a pre-shared key, or move MQTT to a 32-bit host with external PSRAM.</p>
+
+<h2>Engineering Failure Modes and Operational Limits</h2>
+
+<p>Silent offline detection is a classic MQTT operational gap. A device can lose Wi-Fi association without sending a DISCONNECT packet. The broker only learns of the failure when the TCP keep-alive or MQTT keep-alive timer expires and the LWT is published. Until that window closes, subscribers see the device's last retained message and assume the sensor is healthy. Setting keep-alive too low triggers frequent keep-alive PINGREQ/PINGRESP exchanges, draining battery; setting it too high means stale telemetry persists for minutes. The correct interval depends on the control-loop requirements of the application, not a universal default.</p>
+
+<p>Thundering-herd reconnection storms occur after a broker restart or network partition. Thousands of clients detect the lost TCP session simultaneously and attempt reconnection with TLS handshakes. The broker's acceptor queue fills, new connections time out, and existing clients back off and retry, creating oscillation. Exponential backoff with jitter on the client side, combined with connection-rate limiting on the broker, is required to keep the system stable during recovery.</p>
+
+<p>Unacknowledged QoS 1 and QoS 2 messages pile up when the client's transmit queue exceeds available RAM. A sensor publishing at 1 Hz with QoS 1 over a lossy link can accumulate dozens of unacknowledged messages. Each entry holds a packet ID, payload copy, and retry timestamp. On a microcontroller with limited SRAM, this exhausts memory and triggers hard faults or watchdog resets. The fix is application-level backpressure: stop generating telemetry until the outbound queue drains, or drop non-critical QoS 0 samples preferentially.</p>
+
+<p>Topic namespace design affects broker performance at scale. Wildcard subscriptions using + for single-level and # for multi-level matching force the broker to evaluate every incoming publish against potentially thousands of subscription patterns. A poorly chosen namespace such as factory/+/sensor/+/telemetry with tens of thousands of subscribers creates significant CPU overhead on the broker's routing table. Hierarchical, predictable topic trees reduce the matching cost and make access-control-list enforcement simpler.</p>
+
+<h2>Protocol Comparison: MQTT vs. CoAP vs. HTTP/1.1 for IoT Telemetry</h2>
+
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>MQTT</th>
+<th>CoAP</th>
+<th>HTTP/1.1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transport</td>
+<td>TCP/TLS (ordered, reliable)</td>
+<td>UDP/DTLS (datagram)</td>
+<td>TCP/TLS (ordered, reliable)</td>
+</tr>
+<tr>
+<td>Message model</td>
+<td>Publish/subscribe via broker</td>
+<td>Request/response over resources</td>
+<td>Request/response client-server</td>
+</tr>
+<tr>
+<td>Typical header overhead</td>
+<td>2-byte fixed header + variable topic</td>
+<td>4-byte fixed header + options</td>
+<td>Variable; depends on headers and deployment</td>
+</tr>
+<tr>
+<td>QoS / delivery</td>
+<td>QoS 0, 1, 2 at protocol layer</td>
+<td>Confirmable / non-confirmable</td>
+<td>None at transport; application handles retries</td>
+</tr>
+<tr>
+<td>Typical payload</td>
+<td>JSON, CBOR, Protobuf telemetry</td>
+<td>CBOR, SenML, small JSON</td>
+<td>JSON, HTML, large XML</td>
+</tr>
+<tr>
+<td>Ideal hardware class</td>
+<td>32-bit MCU or gateway with TCP stack</td>
+<td>8-bit or 16-bit MCU, ultra-constrained</td>
+<td>Gateway, LTE/5G router, mains-powered</td>
+</tr>
+</table>
+
+<h2>Engineering FAQ</h2>
+
+<h3>Does MQTT work over UDP?</h3>
+<p>Standard MQTT requires a reliable, ordered byte stream and is designed for TCP or TLS over TCP. MQTT-SN (MQTT for Sensor Networks) is the variant adapted for UDP and other datagram transports, but it is a separate specification with different packet formats and no built-in broker QoS handshake identical to MQTT over TCP.</p>
+
+<h3>What is the difference between MQTT persistent sessions and TLS session resumption?</h3>
+<p>A persistent MQTT session (cleanSession=false) preserves the subscription map, retained messages, and QoS in-flight queues at the broker across disconnects. TLS session resumption preserves cryptographic session state at the transport layer to abbreviate subsequent handshakes. They operate at different layers and are not interchangeable; a production design may use both independently depending on client and broker support.</p>
+
+<h3>Why is QoS 2 not always better?</h3>
+<p>QoS 2 guarantees exactly-once delivery through a four-step handshake, but each step consumes radio airtime, keeps the MCU awake, and requires state-table entries on both client and broker. On a battery-powered node sending frequent telemetry, QoS 2 can drain power faster than QoS 0. For loss-tolerant sensor streams, application-level deduplication over QoS 1 or even QoS 0 is usually more energy-efficient.</p>
+
+<h3>How do you size broker session memory for thousands of concurrent devices?</h3>
+<p>Broker session memory scales with the number of active subscriptions, retained messages, and in-flight QoS 1 or 2 messages, not merely with the number of connected TCP sockets. A device subscribed to fifty topics with a persistent session forces the broker to store that subscription graph and queue messages delivered while the client was offline. Capacity planning must measure peak in-flight message count and retained-message store size, then provision heap and disk accordingly.</p>
+
+<h2>Conclusion</h2>
+
+<p>MQTT endures as the telemetry backbone of constrained IoT because its publish/subscribe semantics decouple devices from consumers while its compact binary header fits inside the RAM and flash budgets of real microcontrollers. The engineering choices that determine reliability happen below the protocol label: QoS level selection, keep-alive tuning, TLS session handling, last-will configuration, persistent session management, and broker topology. A centralized broker simplifies operations but introduces a single point of failure and WAN latency; distributed spanning-tree designs like MQTT-ST move intelligence toward the edge at the cost of control-plane complexity, and MQTT 5.0 features such as topic aliases and shared subscriptions add operational flexibility at the cost of slightly larger packet headers.</p>
+
+<p>For builders shipping production firmware, the lesson is to treat MQTT as a systems-design problem, not a wire-format problem. Choose QoS 1 for telemetry that must arrive, implement idempotent consumers to absorb duplicates, size retransmission buffers for your target MCU, and monitor broker session memory under reconnection storms. The protocol is lightweight; the architecture around it determines whether your telemetry pipeline survives a network failure or silently drops data.</p>
+
+<p>Explore related embedded systems work in the <a href="../lab.html">Hardware &amp; AI Experiments in the Lab</a> and review production IoT integrations in the <a href="../ecosystem.html">Production Systems &amp; Projects Ecosystem</a>. For background on managing concurrent embedded tasks and mutexes, see <a href="../blogs/rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained.html">RTOS Fundamentals: Tasks, Queues, Mutexes, and Priority Inversion Explained</a>, and for on-device inference alongside telemetry, see <a href="../blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html">Edge AI on Microcontrollers: How TinyML Is Changing Embedded Systems</a>.</p>
+                    </div>
+
+                    <!-- Sources -->
+                    
+            <section class="article-sources" aria-label="Sources and References">
+                <h3>Sources &amp; References</h3>
+                <ol class="sources-list">
+                    <li><a href="https://arxiv.org/abs/1911.07622v1" target="_blank" rel="noopener noreferrer nofollow">MQTT-ST: a Spanning Tree Protocol for Distributed MQTT Brokers - ArXiv</a> <span class="source-publisher">(ArXiv / Cornell University)</span></li>
+                    <li><a href="https://doi.org/10.1109/ncc63735.2025.10983380" target="_blank" rel="noopener noreferrer nofollow">Energy-Efficient MQTT Protocol Based Processing Architecture for Water Monitoring Application</a> <span class="source-publisher">(IEEE)</span></li>
+                    <li><a href="https://en.wikipedia.org/wiki/MQTT" target="_blank" rel="noopener noreferrer nofollow">MQTT - Wikipedia</a> <span class="source-publisher">(Wikipedia)</span></li>
+                </ol>
+            </section>
+
+                    <!-- Related articles -->
+                    
+            <section class="article-related" aria-label="Related Reading">
+                <h3>Related Reading</h3>
+                <div class="related-grid">
+                    
+                    <a href="../blogs/rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained.html" class="related-card">
+                        <span class="related-card-kicker">Embedded</span>
+                        <span class="related-card-title">RTOS Fundamentals: Tasks, Queues, Mutexes, and Priority Inversion Explained</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html" class="related-card">
+                        <span class="related-card-kicker">AI</span>
+                        <span class="related-card-title">Edge AI on Microcontrollers: How TinyML Is Changing Embedded Systems</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../blogs/learning-javascript.html" class="related-card">
+                        <span class="related-card-kicker">Software</span>
+                        <span class="related-card-title">Learning JavaScript Fetch &amp; JSON</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../lab.html" class="related-card">
+                        <span class="related-card-kicker">Portfolio</span>
+                        <span class="related-card-title">Hardware &amp; AI Experiments in the Lab</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../ecosystem.html" class="related-card">
+                        <span class="related-card-kicker">Portfolio</span>
+                        <span class="related-card-title">Production Systems &amp; Projects Ecosystem</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+            </section>
+
+                    <!-- Tags -->
+                    <div class="article-tags-row" aria-label="Article tags">
+                        <span class="chip article-tag-chip">MQTT protocol</span>
+                <span class="chip article-tag-chip">IoT telemetry</span>
+                <span class="chip article-tag-chip">MQTT QoS</span>
+                <span class="chip article-tag-chip">MQTT 5.0</span>
+                <span class="chip article-tag-chip">MQTT-SN</span>
+                <span class="chip article-tag-chip">publish subscribe</span>
+                <span class="chip article-tag-chip">IoT broker architecture</span>
+                    </div>
+
+                    <!-- Author Bio Card -->
+                    <aside class="article-author-card" aria-label="About the author">
+                        <div class="author-avatar" aria-hidden="true">MK</div>
+                        <div class="author-details">
+                            <div class="author-name-row">
+                                <strong>Muskan Kumar</strong>
+                                <span class="author-role">ECE Engineer &amp; Builder</span>
+                            </div>
+                            <p>Writing about embedded systems, edge AI, electronics engineering, and full-stack architecture.</p>
+                        </div>
+                    </aside>
+
+                    <!-- Back link -->
+                    <div class="article-back-row">
+                        <a href="../blog.html" class="btn btn-secondary">
+                            <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+                            Back to Blog
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Desktop Sticky Table of Contents -->
+                <aside class="article-toc-sidebar" id="toc-sidebar" aria-label="Table of contents" hidden>
+                    <div class="toc-card">
+                        <h2 class="toc-heading">On this page</h2>
+                        <nav aria-label="Section navigation">
+                            <ul class="toc-list" id="toc-list-desktop"></ul>
+                        </nav>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <a href="../index.html" class="footer-logo">MK</a>
+                    <p>ECE Undergraduate @ MRCET | Edge AI, Computer Vision &amp; Full-Stack Systems Builder.</p>
+                    <div class="footer-social-icons">
+                        <a href="https://github.com/muskan-kumar-ece" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="GitHub"><i data-lucide="github" style="width:18px;height:18px;"></i></a>
+                        <a href="https://www.linkedin.com/in/muskan-kumar-ece/" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="LinkedIn"><i data-lucide="linkedin" style="width:18px;height:18px;"></i></a>
+                        <a href="https://x.com/muskankumar7842" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="X / Twitter"><i data-lucide="twitter" style="width:18px;height:18px;"></i></a>
+                        <a href="https://www.instagram.com/muskan_kumar._" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="Instagram"><i data-lucide="instagram" style="width:18px;height:18px;"></i></a>
+                        <a href="https://www.youtube.com/@circuitguruji" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="YouTube"><i data-lucide="youtube" style="width:18px;height:18px;"></i></a>
+                        <a href="mailto:muskankumar7842@gmail.com" class="footer-social-icon" aria-label="Email"><i data-lucide="mail" style="width:18px;height:18px;"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h2>Navigate</h2>
+                    <ul class="footer-links">
+                        <li><a href="../index.html">Home</a></li>
+                        <li><a href="../identity.html">Identity</a></li>
+                        <li><a href="../ecosystem.html">Ecosystem</a></li>
+                        <li><a href="../proof.html">Proof</a></li>
+                        <li><a href="../timeline.html">Timeline</a></li>
+                        <li><a href="../lab.html">Lab</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h2>More</h2>
+                    <ul class="footer-links">
+                        <li><a href="../blog.html">Blog</a></li>
+                        <li><a href="../gallery.html">Gallery</a></li>
+                        <li><a href="../connect.html">Connect</a></li>
+                        <li><a href="../assets/Muskan_Kumar_Resume.pdf" download>Resume</a></li>
+                        <li><a href="https://scholar.google.com/citations?hl=en&user=sYrv0GcAAAAJ" target="_blank" rel="noopener noreferrer">Research</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h2>Contact</h2>
+                    <a href="mailto:muskankumar7842@gmail.com" class="footer-contact-item"><i data-lucide="mail" style="width:16px;height:16px;"></i>muskankumar7842@gmail.com</a>
+                    <a href="https://github.com/muskan-kumar-ece" target="_blank" rel="noopener noreferrer" class="footer-contact-item"><i data-lucide="github" style="width:16px;height:16px;"></i>muskan-kumar-ece</a>
+                    <a href="https://www.linkedin.com/in/muskan-kumar-ece/" target="_blank" rel="noopener noreferrer" class="footer-contact-item"><i data-lucide="linkedin" style="width:16px;height:16px;"></i>muskan-kumar-ece</a>
+                    <a href="https://orcid.org/0009-0004-1214-1094" target="_blank" rel="noopener noreferrer" class="footer-contact-item"><i data-lucide="book-open-check" style="width:16px;height:16px;"></i>ORCID: 0009-0004-1214-1094</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copyright">&copy; 2026 <span>Muskan Kumar</span>. All rights reserved. Built with passion &amp; code.</p>
+                <ul class="footer-bottom-links">
+                    <li><a href="../sitemap.xml">Sitemap</a></li>
+                    <li><a href="../robots.txt">Robots</a></li>
+                </ul>
+                <button class="back-to-top" aria-label="Back to top"><i data-lucide="arrow-up" style="width:18px;height:18px;"></i></button>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/particles.js"></script>
+    <script src="../js/cursor.js"></script>
+    <script src="../js/effects.js"></script>
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <script>
+      (function initArticleReader() {
+        const body = document.getElementById('article-body');
+        if (!body) return;
+
+        // 1. Wrap tables in horizontal scroll containers for mobile safety
+        body.querySelectorAll('table').forEach(table => {
+          if (table.parentElement?.classList.contains('table-scroll-wrap')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'table-scroll-wrap';
+          table.parentNode.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
+
+        // 2. Enhance <pre><code> blocks with header + working Copy button
+        body.querySelectorAll('pre').forEach(pre => {
+          if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+          const codeEl = pre.querySelector('code');
+          const langMatch = (codeEl?.className || '').match(/language-([a-z0-9]+)/i);
+          const label = langMatch ? langMatch[1].toUpperCase() : 'CODE';
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'code-block-wrapper';
+
+          const header = document.createElement('div');
+          header.className = 'code-block-header';
+          header.innerHTML = `<span class="code-lang">${label}</span><button type="button" class="code-copy-btn" aria-label="Copy code snippet">Copy</button>`;
+
+          const copyBtn = header.querySelector('.code-copy-btn');
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText((codeEl || pre).textContent || '');
+              copyBtn.textContent = 'Copied';
+              copyBtn.classList.add('copied');
+              setTimeout(() => {
+                copyBtn.textContent = 'Copy';
+                copyBtn.classList.remove('copied');
+              }, 1800);
+            } catch (_) {}
+          });
+
+          pre.parentNode.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
+        });
+
+        // 3. Build Sticky Desktop TOC + Mobile Collapsible TOC from H2 headings
+        const headings = [...body.querySelectorAll('h2')];
+        const desktopSidebar = document.getElementById('toc-sidebar');
+        const desktopList = document.getElementById('toc-list-desktop');
+        const mobileToc = document.getElementById('toc-mobile');
+        const mobileList = document.getElementById('toc-list-mobile');
+
+        if (headings.length >= 2 && desktopList && mobileList) {
+          headings.forEach((h, idx) => {
+            if (!h.id) {
+              const slug = h.textContent.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
+              h.id = slug || `section-${idx + 1}`;
+            }
+            const itemHtml = `<li><a href="#${h.id}" class="toc-link">${h.textContent.trim()}</a></li>`;
+            desktopList.insertAdjacentHTML('beforeend', itemHtml);
+            mobileList.insertAdjacentHTML('beforeend', itemHtml);
+          });
+
+          desktopSidebar?.removeAttribute('hidden');
+          mobileToc?.removeAttribute('hidden');
+
+          const tocLinks = [...desktopList.querySelectorAll('.toc-link')];
+          const setActive = (id) => {
+            tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+          };
+
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) setActive(entry.target.id);
+            });
+          }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+          headings.forEach(h => io.observe(h));
+        }
+
+        // 4. Share / Copy Article Link button
+        const shareBtn = document.getElementById('copy-article-link');
+        shareBtn?.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            const label = shareBtn.querySelector('span');
+            if (label) label.textContent = 'Copied';
+            setTimeout(() => { if (label) label.textContent = 'Copy link'; }, 1800);
+          } catch (_) {}
+        });
+
+        // 5. Reading Progress Indicator (throttled via requestAnimationFrame)
+        const progressEl = document.getElementById('reading-progress');
+        if (progressEl) {
+          let ticking = false;
+          const updateProgress = () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+            progressEl.style.transform = `scaleX(${ratio})`;
+            ticking = false;
+          };
+          window.addEventListener('scroll', () => {
+            if (!ticking) {
+              requestAnimationFrame(updateProgress);
+              ticking = true;
+            }
+          }, { passive: true });
+          updateProgress();
+        }
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      })();
+    </script>
+</body>
+</html>

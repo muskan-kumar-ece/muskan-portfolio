@@ -1,5 +1,35 @@
 [
   {
+    "title": "Understanding MQTT Protocol Architecture for Reliable IoT Telemetry",
+    "slug": "understanding-mqtt-protocol-architecture-for-reliable-iot-telemetry",
+    "description": "Deep dive into MQTT architecture, QoS levels, persistent sessions, MQTT 5.0 features, and MQTT-SN for reliable IoT telemetry over constrained networks.",
+    "category": "IoT",
+    "tags": [
+      "MQTT protocol",
+      "IoT telemetry",
+      "MQTT QoS",
+      "MQTT 5.0",
+      "MQTT-SN",
+      "publish subscribe",
+      "IoT broker architecture"
+    ],
+    "author": "Muskan Kumar",
+    "date": "December 23, 2026",
+    "publishedAt": "2026-12-23",
+    "updatedAt": "2026-12-23",
+    "readTime": "19 min read",
+    "readingTime": "19 min read",
+    "status": "published",
+    "featured": false,
+    "url": "blogs/understanding-mqtt-protocol-architecture-for-reliable-iot-telemetry.html",
+    "articleUrl": "blogs/understanding-mqtt-protocol-architecture-for-reliable-iot-telemetry.html",
+    "relatedArticles": [
+      "blogs/rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained.html",
+      "blogs/edge-ai-on-microcontrollers-how-tinyml-is-changing-embedded-systems.html",
+      "blogs/learning-javascript.html"
+    ]
+  },
+  {
     "title": "RTOS Fundamentals: Tasks, Queues, Mutexes, and Priority Inversion Explained",
     "slug": "rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained",
     "description": "Master RTOS fundamentals including tasks, queues, mutexes, priority inversion, and scheduling algorithms for deterministic embedded real-time systems.",
