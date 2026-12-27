@@ -1,5 +1,35 @@
 [
   {
+    "title": "How to Design Your First 4-Layer PCB: Routing, Ground Planes, and EMI",
+    "slug": "how-to-design-your-first-4-layer-pcb-routing-ground-planes-and-emi",
+    "description": "Learn 4-layer PCB stack-up design, ground plane continuity, EMI reduction, and routing strategies for high-speed and mixed-signal boards.",
+    "category": "Electronics",
+    "tags": [
+      "4-layer PCB design",
+      "PCB stack-up",
+      "ground plane continuity",
+      "EMI reduction",
+      "high-speed routing",
+      "KiCad PCB",
+      "signal integrity"
+    ],
+    "author": "Muskan Kumar",
+    "date": "December 27, 2026",
+    "publishedAt": "2026-12-27",
+    "updatedAt": "2026-12-27",
+    "readTime": "14 min read",
+    "readingTime": "14 min read",
+    "status": "published",
+    "featured": false,
+    "url": "blogs/how-to-design-your-first-4-layer-pcb-routing-ground-planes-and-emi.html",
+    "articleUrl": "blogs/how-to-design-your-first-4-layer-pcb-routing-ground-planes-and-emi.html",
+    "relatedArticles": [
+      "blogs/my-first-blog.html",
+      "blogs/understanding-mqtt-protocol-architecture-for-reliable-iot-telemetry.html",
+      "blogs/rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained.html"
+    ]
+  },
+  {
     "title": "Understanding MQTT Protocol Architecture for Reliable IoT Telemetry",
     "slug": "understanding-mqtt-protocol-architecture-for-reliable-iot-telemetry",
     "description": "Deep dive into MQTT architecture, QoS levels, persistent sessions, MQTT 5.0 features, and MQTT-SN for reliable IoT telemetry over constrained networks.",
