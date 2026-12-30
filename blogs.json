@@ -1,5 +1,35 @@
 [
   {
+    "title": "IoT Security Fundamentals: Hardware Root of Trust, TLS, and Secure Boot",
+    "slug": "iot-security-fundamentals-hardware-root-of-trust-tls-and-secure-boot",
+    "description": "IoT security fundamentals covering hardware roots of trust, measured boot, TLS handshakes, secure OTA updates, and Cortex-M4 signed boot implementation.",
+    "category": "IoT",
+    "tags": [
+      "IoT security",
+      "hardware root of trust",
+      "secure boot",
+      "TLS for IoT",
+      "TPM PCRs",
+      "signed boot Cortex-M4",
+      "secure OTA updates"
+    ],
+    "author": "Muskan Kumar",
+    "date": "December 30, 2026",
+    "publishedAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "readTime": "10 min read",
+    "readingTime": "10 min read",
+    "status": "published",
+    "featured": false,
+    "url": "blogs/iot-security-fundamentals-hardware-root-of-trust-tls-and-secure-boot.html",
+    "articleUrl": "blogs/iot-security-fundamentals-hardware-root-of-trust-tls-and-secure-boot.html",
+    "relatedArticles": [
+      "blogs/understanding-mqtt-protocol-architecture-for-reliable-iot-telemetry.html",
+      "blogs/my-first-blog.html",
+      "blogs/rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained.html"
+    ]
+  },
+  {
     "title": "How Low-Power Sleep Modes Extend Battery Life in Embedded IoT Nodes",
     "slug": "how-low-power-sleep-modes-extend-battery-life-in-embedded-iot-nodes",
     "description": "Optimize IoT node battery life with low-power sleep modes. Learn firmware strategies, wake sources, and power analysis for embedded systems.",

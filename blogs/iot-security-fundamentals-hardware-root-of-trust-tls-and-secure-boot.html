@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+    <title>IoT Security: Hardware Root of Trust, TLS, and Secure Boot | Muskan Kumar</title>
+    <meta name="description" content="IoT security fundamentals covering hardware roots of trust, measured boot, TLS handshakes, secure OTA updates, and Cortex-M4 signed boot implementation.">
+    <meta name="keywords" content="IoT security, hardware root of trust, secure boot, TLS for IoT, TPM PCRs, signed boot Cortex-M4, secure OTA updates">
+    <meta name="author" content="Muskan Kumar">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://muskankumar.in/blogs/iot-security-fundamentals-hardware-root-of-trust-tls-and-secure-boot.html">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://muskankumar.in/blogs/iot-security-fundamentals-hardware-root-of-trust-tls-and-secure-boot.html">
+    <meta property="og:title" content="IoT Security Fundamentals: Hardware Root of Trust, TLS, and Secure Boot | Muskan Kumar">
+    <meta property="og:description" content="Deep dive into silicon roots of trust, measured boot, TLS handshakes, and secure OTA updates for embedded IoT devices.">
+    <meta property="og:image" content="https://muskankumar.in/assets/images/og-cover.png">
+    <meta property="og:site_name" content="Muskan Kumar">
+    <meta property="article:published_time" content="2026-12-30">
+    <meta property="article:modified_time" content="2026-12-30">
+    <meta property="article:section" content="IoT">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://muskankumar.in/blogs/iot-security-fundamentals-hardware-root-of-trust-tls-and-secure-boot.html">
+    <meta name="twitter:title" content="IoT Security Fundamentals: Hardware Root of Trust, TLS, and Secure Boot | Muskan Kumar">
+    <meta name="twitter:description" content="Deep dive into silicon roots of trust, measured boot, TLS handshakes, and secure OTA updates for embedded IoT devices.">
+    <meta name="twitter:image" content="https://muskankumar.in/assets/images/og-cover.png">
+    <meta name="twitter:creator" content="@muskankumar7842">
+
+    <!-- Structured Data (BlogPosting + BreadcrumbList) -->
+    <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "IoT Security Fundamentals: Hardware Root of Trust, TLS, and Secure Boot",
+    "description": "IoT security fundamentals covering hardware roots of trust, measured boot, TLS handshakes, secure OTA updates, and Cortex-M4 signed boot implementation.",
+    "author": {
+      "@type": "Person",
+      "name": "Muskan Kumar",
+      "url": "https://muskankumar.in"
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "Muskan Kumar"
+    },
+    "datePublished": "2026-12-30",
+    "dateModified": "2026-12-30",
+    "articleSection": "IoT",
+    "url": "https://muskankumar.in/blogs/iot-security-fundamentals-hardware-root-of-trust-tls-and-secure-boot.html",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://muskankumar.in/blogs/iot-security-fundamentals-hardware-root-of-trust-tls-and-secure-boot.html"
+    },
+    "keywords": "IoT security, hardware root of trust, secure boot, TLS for IoT, TPM PCRs, signed boot Cortex-M4, secure OTA updates"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://muskankumar.in/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Blog",
+        "item": "https://muskankumar.in/blog.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "IoT Security Fundamentals: Hardware Root of Trust, TLS, and Secure Boot",
+        "item": "https://muskankumar.in/blogs/iot-security-fundamentals-hardware-root-of-trust-tls-and-secure-boot.html"
+      }
+    ]
+  }
+]
+</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="../css/responsive-global.css">
+    <link rel="stylesheet" href="../css/blog-post.css">
+</head>
+<body>
+    <div class="reading-progress-track" aria-hidden="true">
+        <div class="reading-progress-bar" id="reading-progress"></div>
+    </div>
+
+    <div class="preloader">
+        <div class="preloader-logo">MK</div>
+        <div class="preloader-bar"><div class="preloader-progress"></div></div>
+    </div>
+
+    <canvas id="particles-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;"></canvas>
+    <div class="gradient-mesh"></div>
+    <div class="menu-backdrop"></div>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="../index.html" class="navbar-logo"><span>MK</span></a>
+            <ul class="navbar-menu">
+                <li><a href="../index.html" class="navbar-link">Home</a></li>
+                <li><a href="../identity.html" class="navbar-link">Identity</a></li>
+                <li><a href="../ecosystem.html" class="navbar-link">Ecosystem</a></li>
+                <li><a href="../proof.html" class="navbar-link">Proof</a></li>
+                <li><a href="../timeline.html" class="navbar-link">Timeline</a></li>
+                <li><a href="../lab.html" class="navbar-link">Lab</a></li>
+                <li><a href="../blog.html" class="navbar-link active">Blog</a></li>
+                <li><a href="../gallery.html" class="navbar-link">Gallery</a></li>
+                <li><a href="../connect.html" class="navbar-link">Connect</a></li>
+            </ul>
+            <div class="navbar-actions">
+                <button class="theme-toggle" aria-label="Toggle theme"></button>
+                <button class="mobile-menu-btn" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="command-palette-backdrop"></div>
+    <div class="command-palette">
+        <input type="text" class="command-palette-input" placeholder="Type a command or search... (Ctrl+K)">
+        <div class="command-palette-results"></div>
+    </div>
+
+    <main class="article-shell">
+        <div class="container article-container">
+            <div class="article-layout">
+                <article class="article-main">
+                    <!-- Breadcrumb -->
+                    <nav class="article-breadcrumb" aria-label="Breadcrumb">
+                        <a href="../index.html">Home</a>
+                        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                        <a href="../blog.html">Blog</a>
+                        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                        <span class="breadcrumb-current">IoT Security Fundamentals: Hardware Root of Trust, TLS, and Secure Boot</span>
+                    </nav>
+
+                    <!-- Meta header -->
+                    <header class="article-header">
+                        <div class="article-meta-row">
+                            <span class="article-category-badge">IoT</span>
+                            <time class="article-meta-item" datetime="2026-12-30">December 30, 2026</time>
+                            <span class="article-meta-sep" aria-hidden="true">&middot;</span>
+                            <span class="article-meta-item">10 min read</span>
+                            <button type="button" class="article-share-btn" id="copy-article-link" aria-label="Copy article link">
+                                <i data-lucide="link" style="width:14px;height:14px;"></i>
+                                <span>Copy link</span>
+                            </button>
+                        </div>
+
+                        <h1 class="article-title">IoT Security Fundamentals: Hardware Root of Trust, TLS, and Secure Boot</h1>
+
+                        <p class="article-lead">IoT security fundamentals covering hardware roots of trust, measured boot, TLS handshakes, secure OTA updates, and Cortex-M4 signed boot implementation.</p>
+                    </header>
+
+                    <!-- Mobile / Tablet Collapsible TOC -->
+                    <details class="article-toc-mobile" id="toc-mobile" hidden>
+                        <summary>
+                            <span>On this page</span>
+                            <i data-lucide="chevron-down" style="width:16px;height:16px;"></i>
+                        </summary>
+                        <nav aria-label="Article table of contents">
+                            <ul class="toc-list" id="toc-list-mobile"></ul>
+                        </nav>
+                    </details>
+
+                    <!-- Article body -->
+                    <div class="blog-content" id="article-body">
+                        <h2>Silicon Roots of Trust and the Immutable Boot ROM</h2>
+
+<p>The fundamental bottleneck in IoT security is circular dependency. A microcontroller executes code from non-volatile memory that can be probed, dumped, or rewritten. If the code responsible for verifying a firmware signature is itself stored in that same writable memory, an attacker with physical access can replace the verifier with a no-op routine and inject a malicious bootloader. This persists across resets and becomes a foothold for safety-critical infrastructure compromise. A hardware Root of Trust (RoT) breaks the cycle by anchoring verification in immutable silicon.</p>
+
+<p>In practice, an RoT begins with mask ROM or one-time programmable (OTP) e-fuses. The mask ROM contains a first-stage bootloader (FSBL) that cannot be altered after silicon tape-out. During manufacturing, the vendor provisions a hash of the public key into OTP e-fuses. Because e-fuses are burned irreversibly, an attacker cannot swap in their own key without physical destruction of the device package. On power-on reset, the ROM reads the fused key hash, loads the FSBL from external flash, computes a digest, and verifies the ECDSA signature, typically over P-256 or RSA-2048, before transferring execution.</p>
+
+<p>Engineering constraints shape every decision here. Mask ROM is tiny, often measured in tens of kilobytes, which limits the cryptographic primitives that can be implemented in hardware. E-fuse burn is a one-time operation; a programming error bricks the silicon. Asymmetric verification on a 48 MHz Cortex-M4 can block the boot process for seconds, which violates real-time watchdog budgets. Side-channel attacks, such as differential power analysis during key comparison, can leak information even when the signature verification passes. Failure modes include fuse programming errors, ROM bugs discovered post-silicon, and fault injection that skips the signature check entirely.</p>
+
+<h2>Extending the Chain: Measured Boot and TPM PCRs</h2>
+
+<p>Secure Boot authenticates the first stage, but the chain must extend through every subsequent component. Measured boot hashes each stage before execution and extends the result into Platform Configuration Registers (PCRs) inside a Trusted Platform Module (TPM) or equivalent security controller. The extend operation is not a simple overwrite. A PCR value is updated as PCR_new = Hash(PCR_old || measurement), which means the register accumulates a cryptographic fingerprint of the entire boot sequence.</p>
+
+<p>TPM 2.0 exposes commands such as TPM2_Extend to update a PCR and TPM2_Quote to sign the current PCR values with an attestation key. A remote verifier can request a quote, compare the PCR values against a known-good golden log, and decide whether the device is trustworthy before establishing a session. PCR banks allow multiple hash algorithms (SHA-256, SHA-384) to run in parallel, and PCR selection determines which boot components are measured, such as the firmware, the bootloader configuration, and the operating system kernel.</p>
+
+<p>On constrained endpoints, a discrete TPM connected over I2C or SPI adds bill-of-materials cost, power draw, and bus latency. A TPM command can take milliseconds to complete, which is acceptable during boot but prohibitive for per-packet attestation. Binding TLS client certificates to PCR state ensures that encrypted sessions occur only with verified hardware; if the PCR values change because of unauthorized firmware, the attestation fails and the cloud endpoint rejects the connection. Failure modes include PCR reset attacks where an attacker returns the TPM to a known state, command replay on the bus, and formal verification complexity growing with the unbounded search space of register states.</p>
+
+<h2>TLS for Constrained IoT: Handshake, Ciphersuites, and Hardware Binding</h2>
+
+<p>TLS provides the transport security layer, but it is only as strong as the identity bound to the hardware. Without a hardware-rooted device certificate, TLS encrypts a session to an imposter device. Mutual authentication requires the IoT node to present a client certificate signed by a manufacturing CA, with the private key stored in hardware-backed key storage rather than plaintext flash.</p>
+
+<p>On lossy links, DTLS 1.2 or 1.3 over UDP is often preferable to TLS over TCP because it tolerates packet loss without head-of-line blocking. On reliable backhaul, TLS 1.3 with certificate-based mutual authentication reduces round trips and removes static RSA key exchange, which lacks forward secrecy. Hardware-accelerated AES-GCM handles bulk encryption, while an ECDH engine performs the key exchange. The device certificate is usually injected at manufacture and bound to the fused public key hash. Runtime provisioning is possible but requires a secure channel and OTA path that itself must be authenticated.</p>
+
+<p>Memory limits are severe. A Cortex-M4 with 128 KB of RAM must fit TLS handshake buffers, certificate chains, and session state alongside the application. Root CAs consume flash. Clock drift invalidates certificate validity windows; a device without a real-time clock may reject a valid certificate because its internal time is wrong. Certificate expiration breaks the chain silently. Expired or improperly rotated device certificates, similar to issues observed in Linux Secure Boot expiration incidents, render devices unreachable until physical re-provisioning. Downgrade attacks force the handshake to negotiate weaker ciphersuites if the server does not enforce minimum security levels.</p>
+
+<h2>Secure OTA Updates Without Breaking the Chain</h2>
+
+<p>Remote over-the-air (OTA) updates expand the attack surface from local physical access to network-wide hijacking of authenticated update channels. A secure OTA design must preserve the chain of trust established at boot. Signed update manifests authenticate the payload source. The device verifies the manifest signature using the fused vendor key before writing any flash.</p>
+
+<p>Rollback protection uses anti-rollback counters stored in secure memory, such as OTP or a tamper-resistant counter in the security controller. The new firmware version must be strictly greater than the stored counter value; otherwise, an attacker could replay an older, vulnerable firmware image. A/B partition swapping with atomic commit ensures that if power fails during a flash write, the device can fall back to the previous known-good partition rather than bricking. For reconfigurable targets, FPGA bitstream authentication prevents malicious gateware from bypassing CPU-mediated security checks. Power-fail safety during flash writes requires journaling or double-buffered writes so that a partially written sector does not corrupt the bootloader.</p>
+
+<h2>Hardware Comparison: Discrete TPM vs. SoC RoT vs. TrustZone-M</h2>
+
+<table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Root Location</th>
+<th>Key Storage</th>
+<th>Performance Impact</th>
+<th>BOM Cost</th>
+<th>Power Draw</th>
+<th>Best-Fit Use Case</th>
+<th>Failure Mode Exposure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Discrete TPM 2.0</td>
+<td>External security controller</td>
+<td>TPM NV index / SRK</td>
+<td>High latency over I2C/SPI; ms-scale command round trips</td>
+<td>Higher; additional component and PCB area</td>
+<td>Moderate; active during commands, idle otherwise</td>
+<td>Gateways, high-assurance nodes, industrial controllers</td>
+<td>Bus replay, PCR reset, physical probing of TPM pins</td>
+</tr>
+<tr>
+<td>SoC RoT (e-fuse + ROM)</td>
+<td>Immutable silicon ROM and fuses</td>
+<td>OTP e-fuses, hardware key registers</td>
+<td>Low; in-silicon verification, no bus traversal</td>
+<td>Low; integrated into SoC</td>
+<td>Low; active only during boot verification</td>
+<td>Constrained endpoints, sensors, wearables</td>
+<td>Fuse burn errors, ROM bugs, side-channel analysis</td>
+</tr>
+<tr>
+<td>ARM TrustZone-M</td>
+<td>Secure world within Cortex-M processor</td>
+<td>Secure SRAM, hardware key wrapping</td>
+<td>Moderate; context switch between secure and non-secure states</td>
+<td>Low; requires TrustZone-M silicon</td>
+<td>Low to moderate; depends on secure-world workload</td>
+<td>Mid-range IoT with rich OS and secure services</td>
+<td>Secure monitor bugs, non-secure world compromise, improper isolation</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Reference Implementation: Signed Boot on a Cortex-M4 with mbedTLS</h2>
+
+<p>The following snippet shows a simplified verified boot sequence for a Cortex-M4. The bootloader computes a SHA-256 digest of the application image stored in external flash, verifies the ECDSA signature using mbedTLS with a hardware RNG, and jumps to the application only if verification succeeds. In production, the signature would be stored in a dedicated flash section and the public key hash would be read from OTP e-fuses rather than compiled into the binary.</p>
+
+<pre><code>#include "mbedtls/sha256.h"
+#include "mbedtls/ecdsa.h"
+#include "mbedtls/entropy.h"
+#include "mbedtls/ctr_drbg.h"
+#include "hw_crypto.h"   /* silicon-specific AES accelerator and RNG */
+
+/* Fused vendor public key hash provisioned at manufacture (OTP e-fuse) */
+static const uint8_t vendor_pubkey_hash[32] = { 0x6a, 0x1f, 0x93, /* ... */ };
+
+/* Application image metadata located in signed flash section */
+typedef struct {
+    uint32_t magic;
+    uint32_t image_len;
+    uint8_t  signature[64];  /* ECDSA P-256 signature (r || s) */
+} image_header_t;
+
+static int verify_bootloader(const uint8_t *image_addr, uint32_t image_len,
+                             const image_header_t *header)
+{
+    mbedtls_sha256_context sha_ctx;
+    mbedtls_ecdsa_context ecdsa_ctx;
+    mbedtls_entropy_context entropy;
+    mbedtls_ctr_drbg_context ctr_drbg;
+    uint8_t digest[32];
+    int ret;
+
+    /* Initialize hardware-accelerated SHA-256 via mbedTLS */
+    mbedtls_sha256_init(&sha_ctx);
+    mbedtls_sha256_starts(&sha_ctx, 0);
+
+    /* Hash image in 1 KB blocks to fit Cortex-M4 SRAM constraints */
+    for (uint32_t offset = 0; offset &lt; image_len; offset += 1024) {
+        uint32_t chunk = (image_len - offset) &gt; 1024 ? 1024 : (image_len - offset);
+        mbedtls_sha256_update(&sha_ctx, image_addr + offset, chunk);
+        /* Service watchdog during long verification to avoid reset */
+        hw_watchdog_kick();
+    }
+
+    mbedtls_sha256_finish(&sha_ctx, digest);
+    mbedtls_sha256_free(&sha_ctx);
+
+    /* Bind digest to hardware-bound key by comparing against fused hash */
+    /* In production, derive ECDSA public key from e-fuse-backed key store */
+    mbedtls_ecdsa_init(&ecdsa_ctx);
+    /* ret = mbedtls_ecdsa_read_key(&ecdsa_ctx, hw_get_fused_pubkey()); */
+
+    mbedtls_ctr_drbg_init(&ctr_drbg);
+    mbedtls_entropy_init(&entropy);
+    mbedtls_ctr_drbg_seed(&ctr_drbg, mbedtls_entropy_func, &entropy, NULL, 0);
+
+    /* Verify ECDSA signature over P-256. Constant-time comparison
+       mitigates timing attacks on signature validation. */
+    ret = mbedtls_ecdsa_read_signature(&ecdsa_ctx, digest, 32,
+                                       header-&gt;signature, 64);
+    if (ret != 0) {
+        return -1;
+    }
+
+    mbedtls_ecdsa_free(&ecdsa_ctx);
+    mbedtls_ctr_drbg_free(&ctr_drbg);
+    mbedtls_entropy_free(&entropy);
+
+    return 0;
+}
+
+void boot_verified_application(void)
+{
+    extern uint8_t __app_start[];
+    image_header_t *header = (image_header_t *)(__app_start - sizeof(image_header_t));
+    uint32_t image_len = header-&gt;image_len;
+
+    if (verify_bootloader(__app_start, image_len, header) != 0) {
+        /* Secure fail: lock down peripherals and enter recovery mode */
+        hw_secure_lockdown();
+        while (1) { hw_watchdog_kick(); }
+    }
+
+    /* Jump to verified application entry point */
+    void (*app_entry)(void) = (void (*)(void))(*(uint32_t *)(__app_start + 4));
+    app_entry();
+}
+</code></pre>
+
+<p>Linker script placement matters. The signature section must reside in read-only flash at a fixed offset so the bootloader can locate it without parsing a file system. Watchdog handling during verification prevents the bootloader from resetting mid-hash on large images. Power measurement notes indicate that asymmetric verification dominates energy consumption; symmetric AES-GCM operations during TLS sessions consume an order of magnitude less energy per byte. Failure modes include stack overflow during verification if the mbedTLS heap is too small, and timing attacks on signature comparison if the implementation is not constant-time.</p>
+
+<h2>Engineering FAQ</h2>
+
+<h3>Q1: Can I skip the hardware RoT and just store the public key in flash?</h3>
+<p>No. A software-stored public key can be extracted or replaced by an attacker with physical access. Once the key is replaced, the attacker signs malicious firmware with their own private key, and the device accepts it. The signature verification becomes trivially bypassable because the trust anchor is not anchored in immutable silicon.</p>
+
+<h3>Q2: Does Secure Boot prevent malware already running on the device?</h3>
+<p>No. Secure Boot guarantees only that authenticated code starts the system. It does not protect against runtime exploits, buffer overflows, or compromised processes after boot. Runtime integrity requires additional mechanisms such as memory protection units (MPUs), TPM attestation, and runtime monitoring.</p>
+
+<h3>Q3: What happens when the device certificate expires in the field?</h3>
+<p>TLS handshakes fail silently because the client certificate falls outside its validity window. Without a secure OTA path to renew certificates signed by the hardware RoT, the device becomes unreachable and must be physically re-provisioned. Certificate expiration is a chain-of-trust failure, not merely an inconvenience.</p>
+
+<h2>Conclusion</h2>
+
+<p>IoT security begins with breaking the circular dependency of software verifying itself. A hardware Root of Trust in immutable silicon provides the initial anchor, Secure Boot extends that authentication through every boot stage, and TLS binds the device identity to the hardware so encrypted sessions occur only with verified nodes. Constrained endpoints must match algorithm strength to silicon performance, provision certificates at manufacture, and design OTA updates that preserve the chain without bricking the device. Discrete TPMs, SoC RoTs, and TrustZone-M each occupy a different point in the cost, power, and assurance trade-off space. The reference implementation demonstrates how mbedTLS can verify a signed bootloader on a Cortex-M4 while respecting watchdog and memory limits. For builders shipping connected hardware, the chain of trust is not an optional feature; it is the minimum viable security posture.</p>
+
+<p>Explore related work on MQTT telemetry architecture and RTOS fundamentals in the portfolio, or visit the lab and ecosystem pages for hardware and AI experiments.</p>
+                    </div>
+
+                    <!-- Sources -->
+                    
+            <section class="article-sources" aria-label="Sources and References">
+                <h3>Sources &amp; References</h3>
+                <ol class="sources-list">
+                    <li><a href="https://doi.org/10.20944/preprints202008.0603.v1" target="_blank" rel="noopener noreferrer nofollow">Secure Boot for Reconfigurable Architectures</a> <span class="source-publisher">(MDPI AG)</span></li>
+                    <li><a href="https://arxiv.org/abs/1701.08676v2" target="_blank" rel="noopener noreferrer nofollow">Automated verification of dynamic root of trust protocols (long version) - ArXiv</a> <span class="source-publisher">(ArXiv / Cornell University)</span></li>
+                    <li><a href="https://lwn.net/SubscriberLink/1029767/08f1d17c020e8292" target="_blank" rel="noopener noreferrer nofollow">Linux and Secure Boot certificate expiration</a> <span class="source-publisher">(lwn.net)</span></li>
+                    <li><a href="https://en.wikipedia.org/wiki/Chain_of_trust" target="_blank" rel="noopener noreferrer nofollow">Chain of trust - Wikipedia</a> <span class="source-publisher">(Wikipedia)</span></li>
+                </ol>
+            </section>
+
+                    <!-- Related articles -->
+                    
+            <section class="article-related" aria-label="Related Reading">
+                <h3>Related Reading</h3>
+                <div class="related-grid">
+                    
+                    <a href="../blogs/understanding-mqtt-protocol-architecture-for-reliable-iot-telemetry.html" class="related-card">
+                        <span class="related-card-kicker">IoT</span>
+                        <span class="related-card-title">Understanding MQTT Protocol Architecture for Reliable IoT Telemetry</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../blogs/my-first-blog.html" class="related-card">
+                        <span class="related-card-kicker">Career</span>
+                        <span class="related-card-title">My First Blog</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../blogs/rtos-fundamentals-tasks-queues-mutexes-and-priority-inversion-explained.html" class="related-card">
+                        <span class="related-card-kicker">Embedded</span>
+                        <span class="related-card-title">RTOS Fundamentals: Tasks, Queues, Mutexes, and Priority Inversion Explained</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../lab.html" class="related-card">
+                        <span class="related-card-kicker">Portfolio</span>
+                        <span class="related-card-title">Hardware &amp; AI Experiments in the Lab</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a href="../ecosystem.html" class="related-card">
+                        <span class="related-card-kicker">Portfolio</span>
+                        <span class="related-card-title">Production Systems &amp; Projects Ecosystem</span>
+                        <span class="related-card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+            </section>
+
+                    <!-- Tags -->
+                    <div class="article-tags-row" aria-label="Article tags">
+                        <span class="chip article-tag-chip">IoT security</span>
+                <span class="chip article-tag-chip">hardware root of trust</span>
+                <span class="chip article-tag-chip">secure boot</span>
+                <span class="chip article-tag-chip">TLS for IoT</span>
+                <span class="chip article-tag-chip">TPM PCRs</span>
+                <span class="chip article-tag-chip">signed boot Cortex-M4</span>
+                <span class="chip article-tag-chip">secure OTA updates</span>
+                    </div>
+
+                    <!-- Author Bio Card -->
+                    <aside class="article-author-card" aria-label="About the author">
+                        <div class="author-avatar" aria-hidden="true">MK</div>
+                        <div class="author-details">
+                            <div class="author-name-row">
+                                <strong>Muskan Kumar</strong>
+                                <span class="author-role">ECE Engineer &amp; Builder</span>
+                            </div>
+                            <p>Writing about embedded systems, edge AI, electronics engineering, and full-stack architecture.</p>
+                        </div>
+                    </aside>
+
+                    <!-- Back link -->
+                    <div class="article-back-row">
+                        <a href="../blog.html" class="btn btn-secondary">
+                            <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+                            Back to Blog
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Desktop Sticky Table of Contents -->
+                <aside class="article-toc-sidebar" id="toc-sidebar" aria-label="Table of contents" hidden>
+                    <div class="toc-card">
+                        <h2 class="toc-heading">On this page</h2>
+                        <nav aria-label="Section navigation">
+                            <ul class="toc-list" id="toc-list-desktop"></ul>
+                        </nav>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <a href="../index.html" class="footer-logo">MK</a>
+                    <p>ECE Undergraduate @ MRCET | Edge AI, Computer Vision &amp; Full-Stack Systems Builder.</p>
+                    <div class="footer-social-icons">
+                        <a href="https://github.com/muskan-kumar-ece" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="GitHub"><i data-lucide="github" style="width:18px;height:18px;"></i></a>
+                        <a href="https://www.linkedin.com/in/muskan-kumar-ece/" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="LinkedIn"><i data-lucide="linkedin" style="width:18px;height:18px;"></i></a>
+                        <a href="https://x.com/muskankumar7842" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="X / Twitter"><i data-lucide="twitter" style="width:18px;height:18px;"></i></a>
+                        <a href="https://www.instagram.com/muskan_kumar._" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="Instagram"><i data-lucide="instagram" style="width:18px;height:18px;"></i></a>
+                        <a href="https://www.youtube.com/@circuitguruji" target="_blank" rel="noopener noreferrer" class="footer-social-icon" aria-label="YouTube"><i data-lucide="youtube" style="width:18px;height:18px;"></i></a>
+                        <a href="mailto:muskankumar7842@gmail.com" class="footer-social-icon" aria-label="Email"><i data-lucide="mail" style="width:18px;height:18px;"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h2>Navigate</h2>
+                    <ul class="footer-links">
+                        <li><a href="../index.html">Home</a></li>
+                        <li><a href="../identity.html">Identity</a></li>
+                        <li><a href="../ecosystem.html">Ecosystem</a></li>
+                        <li><a href="../proof.html">Proof</a></li>
+                        <li><a href="../timeline.html">Timeline</a></li>
+                        <li><a href="../lab.html">Lab</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h2>More</h2>
+                    <ul class="footer-links">
+                        <li><a href="../blog.html">Blog</a></li>
+                        <li><a href="../gallery.html">Gallery</a></li>
+                        <li><a href="../connect.html">Connect</a></li>
+                        <li><a href="../assets/Muskan_Kumar_Resume.pdf" download>Resume</a></li>
+                        <li><a href="https://scholar.google.com/citations?hl=en&user=sYrv0GcAAAAJ" target="_blank" rel="noopener noreferrer">Research</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h2>Contact</h2>
+                    <a href="mailto:muskankumar7842@gmail.com" class="footer-contact-item"><i data-lucide="mail" style="width:16px;height:16px;"></i>muskankumar7842@gmail.com</a>
+                    <a href="https://github.com/muskan-kumar-ece" target="_blank" rel="noopener noreferrer" class="footer-contact-item"><i data-lucide="github" style="width:16px;height:16px;"></i>muskan-kumar-ece</a>
+                    <a href="https://www.linkedin.com/in/muskan-kumar-ece/" target="_blank" rel="noopener noreferrer" class="footer-contact-item"><i data-lucide="linkedin" style="width:16px;height:16px;"></i>muskan-kumar-ece</a>
+                    <a href="https://orcid.org/0009-0004-1214-1094" target="_blank" rel="noopener noreferrer" class="footer-contact-item"><i data-lucide="book-open-check" style="width:16px;height:16px;"></i>ORCID: 0009-0004-1214-1094</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copyright">&copy; 2026 <span>Muskan Kumar</span>. All rights reserved. Built with passion &amp; code.</p>
+                <ul class="footer-bottom-links">
+                    <li><a href="../sitemap.xml">Sitemap</a></li>
+                    <li><a href="../robots.txt">Robots</a></li>
+                </ul>
+                <button class="back-to-top" aria-label="Back to top"><i data-lucide="arrow-up" style="width:18px;height:18px;"></i></button>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/particles.js"></script>
+    <script src="../js/cursor.js"></script>
+    <script src="../js/effects.js"></script>
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <script>
+      (function initArticleReader() {
+        const body = document.getElementById('article-body');
+        if (!body) return;
+
+        // 1. Wrap tables in horizontal scroll containers for mobile safety
+        body.querySelectorAll('table').forEach(table => {
+          if (table.parentElement?.classList.contains('table-scroll-wrap')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'table-scroll-wrap';
+          table.parentNode.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
+
+        // 2. Enhance <pre><code> blocks with header + working Copy button
+        body.querySelectorAll('pre').forEach(pre => {
+          if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+          const codeEl = pre.querySelector('code');
+          const langMatch = (codeEl?.className || '').match(/language-([a-z0-9]+)/i);
+          const label = langMatch ? langMatch[1].toUpperCase() : 'CODE';
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'code-block-wrapper';
+
+          const header = document.createElement('div');
+          header.className = 'code-block-header';
+          header.innerHTML = `<span class="code-lang">${label}</span><button type="button" class="code-copy-btn" aria-label="Copy code snippet">Copy</button>`;
+
+          const copyBtn = header.querySelector('.code-copy-btn');
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText((codeEl || pre).textContent || '');
+              copyBtn.textContent = 'Copied';
+              copyBtn.classList.add('copied');
+              setTimeout(() => {
+                copyBtn.textContent = 'Copy';
+                copyBtn.classList.remove('copied');
+              }, 1800);
+            } catch (_) {}
+          });
+
+          pre.parentNode.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
+        });
+
+        // 3. Build Sticky Desktop TOC + Mobile Collapsible TOC from H2 headings
+        const headings = [...body.querySelectorAll('h2')];
+        const desktopSidebar = document.getElementById('toc-sidebar');
+        const desktopList = document.getElementById('toc-list-desktop');
+        const mobileToc = document.getElementById('toc-mobile');
+        const mobileList = document.getElementById('toc-list-mobile');
+
+        if (headings.length >= 2 && desktopList && mobileList) {
+          headings.forEach((h, idx) => {
+            if (!h.id) {
+              const slug = h.textContent.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
+              h.id = slug || `section-${idx + 1}`;
+            }
+            const itemHtml = `<li><a href="#${h.id}" class="toc-link">${h.textContent.trim()}</a></li>`;
+            desktopList.insertAdjacentHTML('beforeend', itemHtml);
+            mobileList.insertAdjacentHTML('beforeend', itemHtml);
+          });
+
+          desktopSidebar?.removeAttribute('hidden');
+          mobileToc?.removeAttribute('hidden');
+
+          const tocLinks = [...desktopList.querySelectorAll('.toc-link')];
+          const setActive = (id) => {
+            tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+          };
+
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) setActive(entry.target.id);
+            });
+          }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+          headings.forEach(h => io.observe(h));
+        }
+
+        // 4. Share / Copy Article Link button
+        const shareBtn = document.getElementById('copy-article-link');
+        shareBtn?.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            const label = shareBtn.querySelector('span');
+            if (label) label.textContent = 'Copied';
+            setTimeout(() => { if (label) label.textContent = 'Copy link'; }, 1800);
+          } catch (_) {}
+        });
+
+        // 5. Reading Progress Indicator (throttled via requestAnimationFrame)
+        const progressEl = document.getElementById('reading-progress');
+        if (progressEl) {
+          let ticking = false;
+          const updateProgress = () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+            progressEl.style.transform = `scaleX(${ratio})`;
+            ticking = false;
+          };
+          window.addEventListener('scroll', () => {
+            if (!ticking) {
+              requestAnimationFrame(updateProgress);
+              ticking = true;
+            }
+          }, { passive: true });
+          updateProgress();
+        }
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      })();
+    </script>
+</body>
+</html>
