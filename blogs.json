@@ -1,5 +1,35 @@
 [
   {
+    "title": "How Semiconductor Lithography and CMOS Fabrication Turn Sand into Silicon",
+    "slug": "how-semiconductor-lithography-and-cmos-fabrication-turn-sand-into-silicon",
+    "description": "An engineering deep dive into semiconductor lithography, CMOS fabrication, BEOL processing, and turning sand into electronic-grade silicon.",
+    "category": "Electronics",
+    "tags": [
+      "semiconductor lithography",
+      "CMOS fabrication",
+      "silicon wafer manufacturing",
+      "BEOL interconnects",
+      "Czochralski process",
+      "EUV lithography",
+      "cleanroom yield"
+    ],
+    "author": "Muskan Kumar",
+    "date": "January 1, 2027",
+    "publishedAt": "2027-01-01",
+    "updatedAt": "2027-01-01",
+    "readTime": "13 min read",
+    "readingTime": "13 min read",
+    "status": "published",
+    "featured": false,
+    "url": "blogs/how-semiconductor-lithography-and-cmos-fabrication-turn-sand-into-silicon.html",
+    "articleUrl": "blogs/how-semiconductor-lithography-and-cmos-fabrication-turn-sand-into-silicon.html",
+    "relatedArticles": [
+      "blogs/how-low-power-sleep-modes-extend-battery-life-in-embedded-iot-nodes.html",
+      "blogs/how-to-design-your-first-4-layer-pcb-routing-ground-planes-and-emi.html",
+      "blogs/understanding-mqtt-protocol-architecture-for-reliable-iot-telemetry.html"
+    ]
+  },
+  {
     "title": "IoT Security Fundamentals: Hardware Root of Trust, TLS, and Secure Boot",
     "slug": "iot-security-fundamentals-hardware-root-of-trust-tls-and-secure-boot",
     "description": "IoT security fundamentals covering hardware roots of trust, measured boot, TLS handshakes, secure OTA updates, and Cortex-M4 signed boot implementation.",
